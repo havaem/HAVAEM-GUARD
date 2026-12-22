@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+    <TextView android:id="@+id/gmailMissing" style="@style/PageIntro" android:text="@string/gmail_missing" android:visibility="gone" />
+    <LinearLayout android:id="@+id/gmailChecks" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+    <LinearLayout style="@style/Card">
+        <include android:id="@+id/gmailTileSync" layout="@layout/status_tile" />
+        <include android:id="@+id/gmailTileAutostart" layout="@layout/status_tile" />
+        <include android:id="@+id/gmailTileBattery" layout="@layout/status_tile" />
+        <include android:id="@+id/gmailTileBackup" layout="@layout/status_tile" />
+    </LinearLayout>
+    <LinearLayout style="@style/Card">
+        <Button android:id="@+id/gmailNotificationsBtn" style="@style/PrimaryButton" android:text="@string/gmail_notifications" />
+        <Button android:id="@+id/gmailSyncBtn" style="@style/SecondaryButton" android:text="@string/gmail_sync_now" />
+    </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

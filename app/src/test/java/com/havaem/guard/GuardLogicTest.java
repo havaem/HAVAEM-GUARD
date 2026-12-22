@@ -85,4 +85,10 @@ public class GuardLogicTest {
         assertEquals("a.b," + SELF + "," + GMS,
                 SettingsGuard.repairedValue("a.b," + SELF, null, GMS, SELF));
     }
+
+    @Test public void ownNotificationTextNeverHidesAProblem() {
+        assertEquals("auto", NotificationStyle.pick("  ", "auto", false));
+        assertEquals("mine", NotificationStyle.pick(" mine ", "auto", false));
+        assertEquals("problem", NotificationStyle.pick("mine", "problem", true));
+    }
 }

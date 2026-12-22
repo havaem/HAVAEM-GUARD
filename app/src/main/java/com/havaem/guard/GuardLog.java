@@ -45,6 +45,11 @@ final class GuardLog {
         return uptimeNow >= previousUptime ? uptimeNow - previousUptime : uptimeNow;
     }
 
+    /** Wall-clock time of the last check, or 0. */
+    static long lastCheckAt(Context context) {
+        return prefs(context).getLong(KEY_CHECK_AT, 0L);
+    }
+
     static void recordRepair(Context context) {
         SharedPreferences prefs = prefs(context);
         prefs.edit()

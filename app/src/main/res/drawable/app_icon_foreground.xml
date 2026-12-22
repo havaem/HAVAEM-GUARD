@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A bell that stays awake: a crescent moon cut out of it, and one unread dot. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateY="-3">
+        <path android:fillColor="#FFFFFF" android:pathData="M54,33C44.6,33 38,40 38,49V60C38,62 37,63.6 35.6,65L33.6,67C32,68.7 33.2,71.5 35.5,71.5H72.5C74.8,71.5 76,68.7 74.4,67L72.4,65C71,63.6 70,62 70,60V49C70,40 63.4,33 54,33ZM57,43.5A8,8 0 1,0 64,56.5A10,10 0 1,1 57,43.5Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M47.5,75H60.5C60.5,78.6 57.6,81.5 54,81.5S47.5,78.6 47.5,75Z" />
+        <path android:fillColor="@color/icon_night" android:pathData="M61,39a10,10 0 1,0 20,0a10,10 0 1,0 -20,0z" />
+        <path android:fillColor="#FFB627" android:pathData="M64,39a7,7 0 1,0 14,0a7,7 0 1,0 -14,0z" />
+    </group>
+</vector>

@@ -1,50 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">HAVAEMGuard</string>
-    <string name="subtitle">Bảo vệ FCM âm thầm cho HyperOS</string>
     <string name="label_key">Khóa cài đặt</string>
     <string name="label_item">Mục bắt buộc</string>
     <string name="save_configuration">Lưu cấu hình</string>
-    <string name="grant_modify">Cấp quyền Sửa đổi cài đặt hệ thống</string>
-    <string name="protect_now">Bảo vệ ngay</string>
-    <string name="wake_fcm">Đánh thức FCM</string>
+    <string name="protect_now">Khôi phục danh sách miễn trừ</string>
+    <string name="wake_fcm">Kết nối lại FCM</string>
     <string name="open_fcm_diag">Mở chẩn đoán FCM</string>
-    <string name="status_title">Trạng thái</string>
-    <string name="current_value_title">Danh sách trắng hiện tại</string>
+    <string name="current_value_title">Danh sách miễn trừ</string>
     <string name="language">Ngôn ngữ</string>
     <string name="follow_system">Theo hệ thống</string>
     <string name="default_key">MILLET_NO_RESTRICT_APP</string>
     <string name="default_required_item">com.google.android.gms</string>
 
-    <string name="protection_title">Bảo vệ</string>
     <string name="automatic_protection">Bảo vệ tự động</string>
-    <string name="automatic_protection_summary">Chỉ theo dõi khóa danh sách trắng FCM khi có thay đổi. Lần kiểm tra dự phòng mỗi 30 phút không đánh thức máy.</string>
     <string name="persistent_notification">Thông báo thường trực</string>
-    <string name="persistent_notification_summary">Nên BẬT để hoạt động ổn định nhất. TẮT để bỏ thông báo và chỉ chạy nền; khi đó HyperOS dễ dừng dịch vụ hơn.</string>
+    <string name="persistent_notification_summary">Nên bật để chạy ổn định</string>
     <string name="sleep_protection">Bảo vệ khi ngủ</string>
-    <string name="sleep_protection_summary">Giữ kết nối FCM khi điện thoại ngủ. Tránh cho Google Play services bị HyperOS 4 đóng băng ban đêm (23:00–07:59) và kết nối lại FCM khoảng 15 phút một lần. Tốn thêm một ít pin. Hãy TẮT trước khi gỡ ứng dụng để xóa các mục đã thêm vào hệ thống.</string>
+    <string name="sleep_protection_summary">Tắt trước khi gỡ ứng dụng</string>
     <string name="actions_title">Công cụ</string>
-    <string name="advanced_title">Cấu hình nâng cao</string>
+    <string name="advanced_title">Nâng cao</string>
 
-    <string name="helper_text">Thiết kế tiết kiệm pin: dịch vụ phản ứng khi hai danh sách miễn trừ FCM thay đổi, không kiểm tra liên tục. FCM được yêu cầu kết nối lại sau khi sửa, sau khi đổi mạng, mỗi 30 phút, và khoảng 15 phút một lần khi bật Bảo vệ khi ngủ.</string>
-    <string name="note_text">Khuyến nghị trên HyperOS: bật Tự khởi chạy và đặt chế độ pin thành Không hạn chế. Không cần Tùy chọn nhà phát triển, Gỡ lỗi USB hay Gỡ lỗi không dây.</string>
 
     <string name="status_protected">Đang bảo vệ</string>
-    <string name="status_ready">Sẵn sàng</string>
     <string name="status_attention">Cần chú ý</string>
     <string name="status_label_permission">Sửa đổi cài đặt</string>
     <string name="status_label_protection">Bảo vệ tự động</string>
-    <string name="status_label_required_item">Có mục bắt buộc</string>
-    <string name="status_label_background_mode">Chế độ nền</string>
+    <string name="status_label_required_item">Miễn trừ Google Play services</string>
+    <string name="status_label_background_mode">Chế độ chạy</string>
     <string name="status_value_granted">Đã cấp</string>
     <string name="status_value_not_granted">Chưa cấp</string>
     <string name="status_value_enabled">Đã bật</string>
     <string name="status_value_disabled">Đã tắt</string>
     <string name="status_value_yes">Có</string>
     <string name="status_value_no">Không</string>
-    <string name="status_value_foreground">Dịch vụ thường trực</string>
+    <string name="status_value_foreground">Có thông báo</string>
     <string name="status_value_quiet">Chỉ chạy nền</string>
-    <string name="status_label_self_whitelist">Danh sách trắng HAVAEMGuard</string>
+    <string name="status_label_self_whitelist">Miễn trừ HAVAEMGuard</string>
     <string name="status_label_self_autostart">Tự khởi chạy HAVAEMGuard</string>
 
     <string name="saved">Đã lưu cấu hình</string>
@@ -52,21 +44,18 @@
     <string name="already_protected">Đã được bảo vệ</string>
     <string name="missing_current">(trống)</string>
     <string name="permission_missing">Chưa cấp quyền Sửa đổi cài đặt hệ thống</string>
-    <string name="service_started">Đã bật bảo vệ tự động</string>
-    <string name="service_stopped">Đã tắt bảo vệ tự động</string>
-    <string name="wake_sent">Đã gửi yêu cầu kết nối lại FCM</string>
+    <string name="wake_sent">Đã yêu cầu FCM kết nối lại</string>
     <string name="diagnostics_unavailable">Không tìm thấy màn hình chẩn đoán FCM</string>
     <string name="write_rejected">Hệ thống từ chối ghi</string>
     <string name="write_failed">Ghi thất bại: %1$s</string>
 
     <string name="notification_channel_name">Bảo vệ HAVAEMGuard</string>
     <string name="notification_channel_description">Thông báo ưu tiên thấp giúp bảo vệ FCM tự động hoạt động ổn định</string>
-    <string name="notification_active">Đang bảo vệ · theo sự kiện</string>
-    <string name="notification_repaired">Đã sửa danh sách trắng · FCM được bảo vệ</string>
+    <string name="notification_active">Đang bảo vệ</string>
+    <string name="notification_repaired">Đã khôi phục</string>
 
     <!-- Themes (colour palettes; picker in the hero card). -->
     <string name="theme_title">Chủ đề</string>
-    <string name="theme_preview_hint">Bản xem trước theo chế độ sáng hoặc tối hiện tại</string>
     <string name="palette_classic">Cổ điển</string>
     <string name="palette_hyper_blue">Xanh HyperOS</string>
     <string name="palette_guardian_teal">Xanh ngọc hộ vệ</string>
@@ -83,7 +72,50 @@
     <string name="activity_last_check">Kiểm tra gần nhất: %1$s</string>
     <string name="activity_no_repairs">Chưa cần sửa lần nào</string>
     <string name="activity_repairs">Số lần sửa: %1$d · gần nhất: %2$s</string>
-    <string name="activity_interrupted">Bảo vệ bị gián đoạn khoảng %1$s (phát hiện lúc %2$s). Hãy kiểm tra Tự khởi chạy và đặt pin thành Không hạn chế.</string>
-    <string name="activity_start_failed">Không thể khởi động bảo vệ trong nền (%1$s): %2$s</string>
-    <string name="notification_repeated">HyperOS liên tục xóa FCM · đang thử lại chậm hơn</string>
+    <string name="activity_interrupted">Bị gián đoạn khoảng %1$s (%2$s)</string>
+    <string name="activity_start_failed">Không khởi động được (%1$s): %2$s</string>
+    <string name="notification_repeated">HyperOS liên tục xóa FCM</string>
+
+    <!-- Home -->
+    <string name="back">Quay lại</string>
+    <string name="status_off">Chưa bật bảo vệ</string>
+    <string name="check_now">Kiểm tra ngay</string>
+    <string name="check_done">Đã kiểm tra</string>
+    <string name="steps_title">Việc cần làm thêm</string>
+    <string name="step_permission">Cần quyền Sửa đổi cài đặt hệ thống</string>
+    <string name="step_permission_button">Cấp quyền</string>
+    <string name="step_enable">Bật bảo vệ</string>
+    <string name="step_enable_button">Bật bảo vệ</string>
+    <string name="step_repair">HyperOS đã xóa Google Play services khỏi danh sách</string>
+    <string name="step_repair_button">Khôi phục ngay</string>
+    <string name="step_battery">Đặt pin thành Không hạn chế</string>
+    <string name="step_battery_button">Mở cài đặt pin</string>
+    <string name="step_autostart">Bật Tự khởi chạy</string>
+    <string name="step_autostart_check">Kiểm tra Tự khởi chạy</string>
+    <string name="step_autostart_button">Mở cài đặt Tự khởi chạy</string>
+    <string name="step_notification">Thông báo đang bị chặn</string>
+    <string name="step_notification_button">Mở cài đặt thông báo</string>
+    <string name="gmail_row_ok">Ổn</string>
+    <string name="gmail_row_issues">Cần sửa: %1$d</string>
+    <string name="gmail_row_missing">Không tìm thấy</string>
+    <string name="tools_title">Chi tiết và công cụ</string>
+    <string name="details_title">Tất cả kiểm tra</string>
+    <string name="brightness_title">Sáng hoặc tối</string>
+
+    <!-- Notification page -->
+    <string name="notif_title_label">Tiêu đề</string>
+    <string name="notif_text_label">Nội dung</string>
+    <string name="notif_text_hint">Tự động</string>
+    <string name="notif_icon_label">Biểu tượng</string>
+    <string name="notif_icon_bell">Chuông</string>
+    <string name="notif_icon_shield">Khiên</string>
+    <string name="notif_icon_moon">Mặt trăng</string>
+    <string name="notif_icon_heart">Trái tim</string>
+    <string name="notif_icon_check">Dấu kiểm</string>
+    <string name="notif_icon_dot">Chấm tròn</string>
+    <string name="notif_time">Hiện giờ kiểm tra gần nhất</string>
+    <string name="notif_action">Nút kết nối lại</string>
+    <string name="notif_reconnect">Kết nối lại</string>
+    <string name="notif_system">Cài đặt thông báo của hệ thống</string>
+    <string name="notif_reset">Đặt lại mặc định</string>
 </resources>

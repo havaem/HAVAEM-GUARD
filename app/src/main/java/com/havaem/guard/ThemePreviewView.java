@@ -12,9 +12,9 @@ import android.graphics.Shader;
 import android.view.View;
 
 /**
- * A miniature of the dashboard in one theme: hero with its two capsules, the status card
- * with tinted tiles, and a card with a switch and the primary button. Drawn from the
- * theme's own colours, so what it shows is what the page will look like.
+ * A miniature of Home in one theme: the status card with its mark and button, then a card
+ * with two switches. Drawn from the theme's own colours, so what it shows is what the page
+ * will look like.
  */
 final class ThemePreviewView extends View {
     /** Height / width. */
@@ -29,10 +29,10 @@ final class ThemePreviewView extends View {
     private final Path clip = new Path();
     private final Path check = new Path();
     private final float dp;
+    private final android.graphics.drawable.Drawable bell;
 
-    private int bg, surface, tonal, border, text, text2, pill, accent, fill, tonalButton, tonalButtonText;
-    private int heroStart, heroCenter, heroEnd;
-    private int tileGood, tileWarn, tileBad, tileNeutral, good, warn, bad, neutral;
+    private int bg, surface, border, text, text2, accent, fill, tonalButton, tonalButtonText;
+    private int heroStart, heroCenter, heroEnd, markTint, mark, trackOff, thumb;
     private LinearGradient heroShader;
     private float heroShaderLeft = Float.NaN;
     private boolean checked;
@@ -40,6 +40,7 @@ final class ThemePreviewView extends View {
     ThemePreviewView(Context context) {
         super(context);
         dp = context.getResources().getDisplayMetrics().density;
+        bell = context.getDrawable(R.drawable.ic_stat_bell).mutate();
         appName = context.getString(R.string.app_name);
         headline = context.getString(R.string.status_protected);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -48,11 +49,9 @@ final class ThemePreviewView extends View {
     void setTheme(Resources.Theme theme) {
         bg = AppColors.get(theme, R.attr.pal_bg);
         surface = AppColors.get(theme, R.attr.pal_surface);
-        tonal = AppColors.get(theme, R.attr.pal_surface_alt);
         border = AppColors.get(theme, R.attr.pal_floating_border);
         text = AppColors.get(theme, R.attr.pal_text_primary);
         text2 = AppColors.get(theme, R.attr.pal_text_secondary);
-        pill = AppColors.get(theme, R.attr.pal_hero_pill);
         accent = AppColors.get(theme, R.attr.pal_blue);
         fill = AppColors.get(theme, R.attr.pal_primary_fill);
         tonalButton = over(AppColors.get(theme, R.attr.pal_button_tonal), surface);
@@ -60,14 +59,10 @@ final class ThemePreviewView extends View {
         heroStart = AppColors.get(theme, R.attr.pal_hero_start);
         heroCenter = AppColors.get(theme, R.attr.pal_hero_center);
         heroEnd = AppColors.get(theme, R.attr.pal_hero_end);
-        tileGood = over(AppColors.get(theme, R.attr.pal_status_value_green_bg), surface);
-        tileWarn = over(AppColors.get(theme, R.attr.pal_status_value_yellow_bg), surface);
-        tileBad = over(AppColors.get(theme, R.attr.pal_status_value_red_bg), surface);
-        tileNeutral = over(AppColors.get(theme, R.attr.pal_status_value_neutral_bg), surface);
-        good = AppColors.get(theme, R.attr.pal_badge_text_green);
-        warn = AppColors.get(theme, R.attr.pal_badge_text_yellow);
-        bad = AppColors.get(theme, R.attr.pal_badge_text_red);
-        neutral = AppColors.get(theme, R.attr.pal_badge_text_neutral);
+        markTint = AppColors.get(theme, R.attr.pal_status_value_green_bg);
+        mark = AppColors.get(theme, R.attr.pal_badge_text_green);
+        trackOff = AppColors.get(theme, R.attr.pal_switch_track_off);
+        thumb = AppColors.get(theme, R.attr.pal_switch_thumb);
         heroShader = null;
         invalidate();
     }
@@ -110,8 +105,13 @@ final class ThemePreviewView extends View {
         canvas.clipPath(clip);
         canvas.drawColor(bg);
 
-        // Hero card with its gradient, title lines and the two capsules.
-        rect.set(page.left + pw * 0.05f, page.top + ph * 0.04f, page.right - pw * 0.05f, page.top + ph * 0.38f);
+        float side = pw * 0.06f;
+        textPaint.setTextAlign(Paint.Align.LEFT);
+        drawText(canvas, appName, page.left + side, page.top + ph * 0.095f, pw * 0.6f, ph * 0.056f,
+                Fonts.title(), text);
+
+        // Status card: the bell mark on its disc, the headline and the button.
+        rect.set(page.left + side, page.top + ph * 0.135f, page.right - side, page.top + ph * 0.66f);
         if (heroShader == null || heroShaderLeft != rect.left) {
             heroShader = new LinearGradient(rect.left, 0f, rect.right, 0f,
                     new int[] {heroStart, heroCenter, heroEnd}, null, Shader.TileMode.CLAMP);
@@ -120,108 +120,63 @@ final class ThemePreviewView extends View {
         paint.setShader(heroShader);
         canvas.drawRoundRect(rect, 9f * dp, 9f * dp, paint);
         paint.setShader(null);
-        float heroLeft = rect.left;
+        float cx = rect.centerX();
         float heroTop = rect.top;
-        float heroRight = rect.right;
-        drawAppName(canvas, heroLeft + pw * 0.07f, heroTop + ph * 0.1f, pw * 0.5f, ph * 0.062f);
-        bar(canvas, heroLeft + pw * 0.07f, heroTop + ph * 0.135f, pw * 0.34f, ph * 0.02f, text2);
-        float capW = pw * 0.21f;
-        float capH = ph * 0.05f;
-        for (int i = 0; i < 2; i++) {
-            float top = heroTop + ph * 0.04f + i * (capH + ph * 0.014f);
-            bar(canvas, heroRight - pw * 0.05f - capW, top, capW, capH, pill);
-            paint.setColor(accent);
-            canvas.drawCircle(heroRight - pw * 0.05f - capW + capH * 0.6f, top + capH / 2f, capH * 0.22f, paint);
-            bar(canvas, heroRight - pw * 0.05f - capW + capH * 1.05f, top + capH * 0.38f, capW * 0.42f, capH * 0.24f, accent);
-        }
+        float heroWidth = rect.width();
+        float r = ph * 0.085f;
+        float discY = heroTop + ph * 0.13f;
+        paint.setColor(markTint);
+        canvas.drawCircle(cx, discY, r, paint);
+        bell.setBounds(Math.round(cx - r * 0.55f), Math.round(discY - r * 0.55f),
+                Math.round(cx + r * 0.55f), Math.round(discY + r * 0.55f));
+        bell.setTint(mark);
+        bell.draw(canvas);
+        textPaint.setTextAlign(Paint.Align.CENTER);
+        drawText(canvas, headline, cx, heroTop + ph * 0.295f, heroWidth * 0.8f, ph * 0.058f,
+                Fonts.title(), text);
+        bar(canvas, cx - heroWidth * 0.32f, heroTop + ph * 0.33f, heroWidth * 0.64f, ph * 0.018f, withAlpha(text2, 0.6f));
+        bar(canvas, cx - heroWidth * 0.42f, heroTop + ph * 0.4f, heroWidth * 0.84f, ph * 0.085f, tonalButton);
+        bar(canvas, cx - heroWidth * 0.15f, heroTop + ph * 0.433f, heroWidth * 0.3f, ph * 0.02f, tonalButtonText);
 
-        // Floating status card: headline, four tinted tiles and the tonal whitelist strip.
-        float gap = pw * 0.03f;
-        float tileH = ph * 0.105f;
-        float cardTop = page.top + ph * 0.24f;
-        float tilesTop = cardTop + ph * 0.11f;
-        float stripTop = tilesTop + 2f * tileH + gap + ph * 0.025f;
-        float stripH = ph * 0.055f;
-        float cardBottom = stripTop + stripH + ph * 0.03f;
-        rect.set(page.left + pw * 0.09f, cardTop, page.right - pw * 0.09f, cardBottom);
-        paint.setColor(surface);
-        canvas.drawRoundRect(rect, 8f * dp, 8f * dp, paint);
-        stroke(canvas, rect, 8f * dp, border);
-        float cardLeft = rect.left + pw * 0.05f;
-        float cardRight = rect.right - pw * 0.05f;
-        // Headline row: status on the left, the tonal "Protect now" pill on the right.
-        float pillW = pw * 0.27f;
-        float pillH = ph * 0.046f;
-        float pillLeft = cardRight - pillW;
-        float pillTop = cardTop + ph * 0.06f - pillH / 2f;
-        paint.setColor(good);
-        canvas.drawCircle(cardLeft + ph * 0.017f, cardTop + ph * 0.06f, ph * 0.017f, paint);
-        drawText(canvas, headline, cardLeft + ph * 0.045f, cardTop + ph * 0.075f,
-                pillLeft - pw * 0.03f - (cardLeft + ph * 0.045f), ph * 0.042f,
-                android.graphics.Typeface.DEFAULT_BOLD, good);
-        bar(canvas, pillLeft, pillTop, pillW, pillH, tonalButton);
-        paint.setColor(tonalButtonText);
-        canvas.drawCircle(pillLeft + pillH * 0.62f, pillTop + pillH / 2f, pillH * 0.2f, paint);
-        bar(canvas, pillLeft + pillH * 1.05f, pillTop + pillH * 0.38f, pillW * 0.5f, pillH * 0.24f, tonalButtonText);
-        float tileW = (cardRight - cardLeft - gap) / 2f;
-        int[] tiles = {tileBad, tileNeutral, tileWarn, tileGood};
-        int[] values = {bad, neutral, warn, good};
-        for (int i = 0; i < 4; i++) {
-            float left = cardLeft + (i % 2) * (tileW + gap);
-            float top = tilesTop + (i / 2) * (tileH + gap);
-            rect.set(left, top, left + tileW, top + tileH);
-            paint.setColor(tiles[i]);
-            canvas.drawRoundRect(rect, 4.5f * dp, 4.5f * dp, paint);
-            bar(canvas, left + tileW * 0.12f, top + tileH * 0.24f, tileW * 0.62f, tileH * 0.16f, withAlpha(text2, 0.75f));
-            bar(canvas, left + tileW * 0.12f, top + tileH * 0.56f, tileW * 0.42f, tileH * 0.2f, values[i]);
-        }
-        rect.set(cardLeft, stripTop, cardRight, stripTop + stripH);
-        paint.setColor(tonal);
-        canvas.drawRoundRect(rect, 4.5f * dp, 4.5f * dp, paint);
-        bar(canvas, cardLeft + tileW * 0.12f, stripTop + stripH * 0.36f, (cardRight - cardLeft) * 0.6f,
-                stripH * 0.28f, withAlpha(text, 0.7f));
-
-        // Protection card (cut off by the page edge): title, then the switch row.
-        // bar() reuses rect, so the card's bounds are kept in locals.
-        float nextLeft = page.left + pw * 0.05f;
-        float nextRight = page.right - pw * 0.05f;
-        float nextTop = cardBottom + ph * 0.035f;
-        rect.set(nextLeft, nextTop, nextRight, page.bottom + 12f * dp);
+        // Switches; bar() reuses rect, so the card's bounds are kept in locals.
+        float left = page.left + side;
+        float right = page.right - side;
+        float top = page.top + ph * 0.69f;
+        rect.set(left, top, right, page.bottom + 12f * dp);
         paint.setColor(surface);
         canvas.drawRoundRect(rect, 9f * dp, 9f * dp, paint);
-        float innerLeft = nextLeft + pw * 0.07f;
-        float innerRight = nextRight - pw * 0.07f;
-        float headerTop = nextTop + ph * 0.04f;
-        bar(canvas, innerLeft, headerTop, pw * 0.3f, ph * 0.032f, text);
-        float rowTop = headerTop + ph * 0.07f;
         float switchW = pw * 0.17f;
         float switchH = ph * 0.05f;
-        float switchLeft = innerRight - switchW;
-        bar(canvas, innerLeft, rowTop + (switchH - ph * 0.026f) / 2f, pw * 0.4f, ph * 0.026f, withAlpha(text, 0.85f));
-        bar(canvas, switchLeft, rowTop, switchW, switchH, fill);
-        paint.setColor(Color.WHITE);
-        canvas.drawCircle(switchLeft + switchW - switchH / 2f, rowTop + switchH / 2f, switchH * 0.38f, paint);
-        bar(canvas, innerLeft, rowTop + switchH + ph * 0.025f, (innerRight - innerLeft) * 0.82f, ph * 0.02f, withAlpha(text2, 0.6f));
+        for (int i = 0; i < 2; i++) {
+            float y = top + ph * (0.045f + 0.13f * i);
+            float switchLeft = right - side - switchW;
+            bar(canvas, left + side, y + ph * 0.004f, pw * (0.42f - 0.08f * i), ph * 0.026f, withAlpha(text, 0.85f));
+            bar(canvas, left + side, y + ph * 0.05f, pw * 0.5f, ph * 0.016f, withAlpha(text2, 0.5f));
+            bar(canvas, switchLeft, y, switchW, switchH, i == 0 ? fill : trackOff);
+            paint.setColor(thumb);
+            canvas.drawCircle(i == 0 ? switchLeft + switchW - switchH / 2f : switchLeft + switchH / 2f,
+                    y + switchH / 2f, switchH * 0.38f, paint);
+        }
 
         canvas.restoreToCount(save);
         stroke(canvas, page, pageRadius, border);
 
         if (checked) {
             // Check badge in the top-right corner of the page.
-            float r = 8.5f * dp;
-            float cx = page.right - r * 0.55f;
-            float cy = page.top + r * 0.55f;
+            float badge = 8.5f * dp;
+            float badgeX = page.right - badge * 0.55f;
+            float badgeY = page.top + badge * 0.55f;
             paint.setColor(accent);
-            canvas.drawCircle(cx, cy, r + 1.5f * dp, paint);
+            canvas.drawCircle(badgeX, badgeY, badge + 1.5f * dp, paint);
             paint.setColor(contrastOn(accent));
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(1.8f * dp);
             paint.setStrokeCap(Paint.Cap.ROUND);
             paint.setStrokeJoin(Paint.Join.ROUND);
             check.reset();
-            check.moveTo(cx - r * 0.45f, cy + r * 0.02f);
-            check.lineTo(cx - r * 0.1f, cy + r * 0.36f);
-            check.lineTo(cx + r * 0.48f, cy - r * 0.3f);
+            check.moveTo(badgeX - badge * 0.45f, badgeY + badge * 0.02f);
+            check.lineTo(badgeX - badge * 0.1f, badgeY + badge * 0.36f);
+            check.lineTo(badgeX + badge * 0.48f, badgeY - badge * 0.3f);
             canvas.drawPath(check, paint);
             paint.setStyle(Paint.Style.FILL);
         }
@@ -236,31 +191,6 @@ final class ThemePreviewView extends View {
         float width = textPaint.measureText(value);
         if (width > maxWidth) textPaint.setTextSize(size * maxWidth / width);
         canvas.drawText(value, left, baseline, textPaint);
-    }
-
-    /** The app name as in the hero: "HAVAEM" in the Google colours, the rest in the text colour. */
-    private void drawAppName(Canvas canvas, float left, float baseline, float maxWidth, float size) {
-        textPaint.setTypeface(Fonts.title());
-        textPaint.setTextSize(size);
-        float width = textPaint.measureText(appName);
-        if (width > maxWidth) textPaint.setTextSize(size * maxWidth / width);
-        int mark = appName.indexOf(BrandText.MARK);
-        if (mark < 0) {
-            textPaint.setColor(text);
-            canvas.drawText(appName, left, baseline, textPaint);
-            return;
-        }
-        String prefix = appName.substring(0, mark);
-        String suffix = appName.substring(mark + BrandText.MARK.length());
-        textPaint.setColor(text);
-        if (!prefix.isEmpty()) canvas.drawText(prefix, left, baseline, textPaint);
-        float markLeft = left + textPaint.measureText(prefix);
-        textPaint.setShader(BrandText.gradient(textPaint, "", markLeft));
-        textPaint.setColor(0xFF000000);
-        canvas.drawText(BrandText.MARK, markLeft, baseline, textPaint);
-        textPaint.setShader(null);
-        textPaint.setColor(text);
-        canvas.drawText(suffix, markLeft + textPaint.measureText(BrandText.MARK), baseline, textPaint);
     }
 
     private void bar(Canvas canvas, float left, float top, float width, float height, int color) {

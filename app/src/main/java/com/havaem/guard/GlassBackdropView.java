@@ -10,8 +10,8 @@ import android.util.AttributeSet;
 import android.view.View;
 
 /**
- * Full-width band behind the fixed dashboard header. Content scrolling up passes under it
- * and fades out over the band's bottom edge instead of being cut off by a hard line.
+ * Band behind the top bar. Content scrolling up passes under it and fades out over its
+ * bottom edge instead of being cut off by a hard line.
  *
  * Glass mode: blurred scroll content with a translucent page-colour tint (system GPU blur,
  * see {@link GlassBlur}). Solid mode: the page colour. Both fade to transparent over the
@@ -24,8 +24,6 @@ public final class GlassBackdropView extends View {
     private float solidFadePx;
     private int solidShaderHeight = -1;
     private boolean solid;
-    /** Height actually drawn, from the top; the view itself spans the whole dashboard. */
-    private int bandHeight = -1;
 
     public GlassBackdropView(Context context) {
         super(context);
@@ -60,18 +58,6 @@ public final class GlassBackdropView extends View {
         invalidate();
     }
 
-    /** How far down the band currently draws, in this view's coordinates. */
-    int bandBottom() {
-        return bandHeight > 0 ? Math.min(bandHeight, getHeight()) : getHeight();
-    }
-
-    void setBandHeight(int heightPx) {
-        if (heightPx == bandHeight) return;
-        bandHeight = heightPx;
-        solidShaderHeight = -1;
-        invalidate();
-    }
-
     private void releaseBlur() {
         if (blur != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) blur.release();
         blur = null;
@@ -80,11 +66,10 @@ public final class GlassBackdropView extends View {
     @Override protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         int width = getWidth();
-        int height = bandHeight > 0 ? Math.min(bandHeight, getHeight()) : getHeight();
+        int height = getHeight();
         if (width <= 0 || height <= 0) return;
 
-        // Everything is drawn within this view's bounds: the dashboard root does not clip
-        // its children, so an unbounded call such as drawColor() would cover the screen.
+        // Everything is drawn within this view's bounds: an unbounded call such as drawColor() would cover the screen.
         if (blur != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             blur.draw(canvas, width, height, 0f);
         } else if (solid) {

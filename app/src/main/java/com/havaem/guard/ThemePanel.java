@@ -197,15 +197,8 @@ final class ThemePanel {
         title.setTextColor(AppColors.get(context, R.attr.pal_text_primary));
         title.setTextSize(22f);
         title.setTypeface(Fonts.title());
-        title.setPadding(dp(22), 0, dp(22), 0);
+        title.setPadding(dp(22), 0, dp(22), dp(14));
         column.addView(title);
-
-        TextView hint = new TextView(context);
-        hint.setText(R.string.theme_preview_hint);
-        hint.setTextColor(AppColors.get(context, R.attr.pal_text_secondary));
-        hint.setTextSize(12.5f);
-        hint.setPadding(dp(22), dp(2), dp(22), dp(14));
-        column.addView(hint);
 
         int[] insets = systemBarInsets();
         int side = dp(12);

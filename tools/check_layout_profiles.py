@@ -1,94 +1,63 @@
 #!/usr/bin/env python3
-"""Static geometry checks for the responsive HAVAEMGuard dashboard.
+"""Static checks that Android's own build does not make.
 
-Android still performs the real resource/layout compilation in assembleDebug. These
-checks guard the dimensions that are easiest to regress on compact HyperOS phones.
+- every page and the ids shared between pages are still in the layouts;
+- text columns keep a usable width on compact phones;
+- English and Vietnamese have the same strings with the same placeholders.
 """
 from pathlib import Path
+import re
 import xml.etree.ElementTree as ET
 
-ROOT = Path(__file__).resolve().parents[1]
-BASE = ROOT / "app/src/main/res/values/dimens.xml"
-LARGE = ROOT / "app/src/main/res/values-w420dp/dimens.xml"
+RES = Path(__file__).resolve().parents[1] / "app/src/main/res"
+JAVA = RES.parent / "java/com/havaem/guard"
+ANDROID = "{http://schemas.android.com/apk/res/android}"
 
 
 def read_dp(path: Path):
-    root = ET.parse(path).getroot()
-    out = {}
-    for item in root.findall("dimen"):
-        raw = (item.text or "").strip()
-        if raw.endswith("dp"):
-            out[item.attrib["name"]] = float(raw[:-2])
-    return out
+    return {
+        item.attrib["name"]: float(item.text[:-2])
+        for item in ET.parse(path).getroot().findall("dimen")
+        if (item.text or "").endswith("dp")
+    }
 
 
-base = read_dp(BASE)
-large = {**base, **read_dp(LARGE)}
+base = read_dp(RES / "values/dimens.xml")
+large = {**base, **read_dp(RES / "values-w420dp/dimens.xml")}
+CARD_PADDING = 18
+SWITCH_COLUMN = 68
 
-profiles = [
-    ("narrow-320dp", 320),
-    ("compact-360dp", 360),
-    ("xiaomi17-class-393dp", 393),
-    ("compact-411dp", 411),
-    ("large-430dp", 430),
-    ("ultra-class-480dp", 480),
-]
-
-for name, width in profiles:
+profiles = [320, 360, 393, 411, 430, 480]
+for width in profiles:
     d = large if width >= 420 else base
-    page = d["page_horizontal_padding"]
-    hero = width - 2 * page
-    inner = hero - 2 * d["hero_inner_padding"]
-    title_space = inner - d["language_button_width"] - d["language_button_margin_start"]
-    status = hero - 2 * d["status_card_inset"]
+    text = width - 2 * d["page_horizontal_padding"] - 2 * CARD_PADDING - SWITCH_COLUMN
+    assert text >= 180, f"{width}dp: text beside a switch is too narrow ({text}dp)"
+assert base["top_bar_height"] >= 48, "top bar is too small for the back button"
 
-    assert hero >= 285, f"{name}: hero too narrow ({hero}dp)"
-    assert title_space >= 135, f"{name}: title/language row too tight ({title_space}dp)"
-    assert status >= 265, f"{name}: status card too narrow ({status}dp)"
-    assert abs((28 - d["status_card_radius"]) - d["status_card_inset"]) < 0.01, (
-        f"{name}: status and hero corner geometry is no longer concentric"
-    )
-    assert d["status_expanded_top"] < d["hero_height"], (
-        f"{name}: floating status card no longer overlaps the hero"
-    )
-    capsules_bottom = d["hero_inner_padding"] + 2 * d["hero_capsule_height"] + d["hero_capsule_gap"]
-    assert capsules_bottom + 6 <= d["status_expanded_top"], (
-        f"{name}: language/palette capsules run into the status card ({capsules_bottom}dp)"
-    )
-    assert d["hero_capsule_height"] >= 32, f"{name}: hero capsules too small to tap"
+ids = {
+    node.attrib[ANDROID + "id"].split("/")[1]
+    for layout in (RES / "layout").glob("*.xml")
+    for node in ET.parse(layout).getroot().iter()
+    if ANDROID + "id" in node.attrib
+}
+used = {
+    name
+    for source in JAVA.glob("*.java")
+    for name in re.findall(r"(?<!android\.)R\.id\.(\w+)", source.read_text(encoding="utf-8"))
+}
+assert used <= ids, f"ids used in code but missing from the layouts: {sorted(used - ids)}"
 
-layout = ET.parse(ROOT / "app/src/main/res/layout/activity_main.xml").getroot()
-android_id = "{http://schemas.android.com/apk/res/android}id"
-android_width = "{http://schemas.android.com/apk/res/android}layout_width"
-ids = {node.attrib.get(android_id) for node in layout.iter()}
-for required in (
-    "@+id/stickyHeader",
-    "@+id/heroCard",
-    "@+id/statusCard",
-    "@+id/statusHeaderPanel",
-    "@+id/statusDetailsPanel",
-    "@+id/currentValuePanel",
-    "@+id/scroll",
-    "@+id/languageButton",
-    "@+id/themeButton",
-    "@+id/protectNowBtn",
-):
-    assert required in ids, f"missing required dashboard id: {required}"
 
-status_card = next(node for node in layout.iter() if node.attrib.get(android_id) == "@+id/statusCard")
-assert status_card.tag == "com.havaem.guard.CollapsingStatusCard", (
-    "statusCard must keep its custom visual-bottom implementation"
-)
+def strings(folder: str):
+    return {
+        item.attrib["name"]: sorted(re.findall(r"%\d\$\w", "".join(item.itertext())))
+        for path in (RES / folder).glob("*strings.xml")
+        for item in ET.parse(path).getroot().findall("string")
+    }
 
-details_panel = next(node for node in layout.iter() if node.attrib.get(android_id) == "@+id/statusDetailsPanel")
-value_panel = next(node for node in layout.iter() if node.attrib.get(android_id) == "@+id/currentValuePanel")
-assert details_panel.attrib.get(android_width) == "match_parent", (
-    "statusDetailsPanel must span the same card width as the whitelist panel"
-)
-assert value_panel.attrib.get(android_width) == "match_parent", (
-    "currentValuePanel must span the same card width as the detailed status cover"
-)
 
-print("Responsive layout checks passed for:")
-for name, width in profiles:
-    print(f"  - {name}: {width}dp")
+english, vietnamese = strings("values"), strings("values-vi")
+different = {k for k in english.keys() | vietnamese.keys() if english.get(k) != vietnamese.get(k)}
+assert not different, f"English and Vietnamese strings differ: {sorted(different)}"
+
+print(f"Layout checks passed: {len(profiles)} widths, {len(used)} ids, {len(english)} strings per language")

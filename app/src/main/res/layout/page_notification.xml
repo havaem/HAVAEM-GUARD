@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+    <LinearLayout style="@style/Card" android:gravity="top" android:orientation="horizontal">
+        <ImageView android:id="@+id/previewIcon" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginEnd="14dp" android:background="@drawable/icon_circle" android:importantForAccessibility="no" android:padding="9dp" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/previewTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:textColor="?attr/pal_text_primary" android:textSize="15sp" android:textStyle="bold" />
+            <TextView android:id="@+id/previewText" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="2" android:paddingTop="2dp" android:textColor="?attr/pal_text_secondary" android:textSize="14sp" />
+            <TextView android:id="@+id/previewAction" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingTop="10dp" android:text="@string/notif_reconnect" android:textColor="?attr/pal_blue" android:textSize="14sp" android:textStyle="bold" />
+        </LinearLayout>
+        <TextView android:id="@+id/previewTime" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:textColor="?attr/pal_text_secondary" android:textSize="12.5sp" />
+    </LinearLayout>
+    <LinearLayout style="@style/Card">
+        <Switch android:id="@+id/notificationSwitch" style="@style/SwitchRow" android:text="@string/persistent_notification" />
+        <TextView style="@style/SwitchSummary" android:text="@string/persistent_notification_summary" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/notifOptions" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+    <LinearLayout style="@style/Card">
+        <TextView style="@style/FieldLabel" android:labelFor="@+id/notifTitleEdit" android:text="@string/notif_title_label" />
+        <EditText android:id="@+id/notifTitleEdit" style="@style/Input" android:hint="@string/app_name" android:inputType="textCapSentences" android:maxLength="40" />
+        <TextView style="@style/FieldLabel" android:labelFor="@+id/notifTextEdit" android:text="@string/notif_text_label" />
+        <EditText android:id="@+id/notifTextEdit" style="@style/Input" android:hint="@string/notif_text_hint" android:inputType="textCapSentences" android:maxLength="100" />
+        <TextView style="@style/FieldLabel" android:text="@string/notif_icon_label" />
+        <LinearLayout android:id="@+id/notifIcons" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="horizontal" />
+    </LinearLayout>
+    <LinearLayout style="@style/Card">
+        <Switch android:id="@+id/notifTimeSwitch" style="@style/SwitchRow" android:text="@string/notif_time" />
+        <View style="@style/RowDivider" />
+        <Switch android:id="@+id/notifActionSwitch" style="@style/SwitchRow" android:text="@string/notif_action" />
+    </LinearLayout>
+    <LinearLayout style="@style/Card">
+        <Button android:id="@+id/notifSystemBtn" style="@style/SecondaryButton" android:text="@string/notif_system" />
+        <Button android:id="@+id/notifResetBtn" style="@style/SecondaryButton" android:text="@string/notif_reset" />
+    </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

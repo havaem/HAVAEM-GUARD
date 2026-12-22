@@ -1,177 +1,79 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.havaem.guard.StickyDashboardLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+  One activity, one scroll view, one page visible at a time. Home answers "is it working,
+  and what should I do next?"; everything else is one tap away.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="?attr/pal_bg"
-    android:clipChildren="false"
-    android:clipToPadding="false">
+    android:layout_height="match_parent">
 
-    <!-- No background here: the root already paints ?attr/pal_bg over the same area. -->
     <ScrollView
         android:id="@+id/scroll"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:fillViewport="true"
-        android:clipToPadding="false">
-        <include layout="@layout/dashboard_scroll_content" />
+        android:overScrollMode="ifContentScrolls"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/contentRoot"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:focusableInTouchMode="true"
+            android:orientation="vertical"
+            android:paddingLeft="@dimen/page_horizontal_padding"
+            android:paddingRight="@dimen/page_horizontal_padding">
+
+            <include android:id="@+id/pageHome" layout="@layout/page_home" />
+            <include android:id="@+id/pageNotification" layout="@layout/page_notification" android:visibility="gone" />
+            <include android:id="@+id/pageGmail" layout="@layout/page_gmail" android:visibility="gone" />
+            <include android:id="@+id/pageApps" layout="@layout/page_apps" android:visibility="gone" />
+            <include android:id="@+id/pageAppearance" layout="@layout/page_appearance" android:visibility="gone" />
+            <include android:id="@+id/pageTools" layout="@layout/page_tools" android:visibility="gone" />
+        </LinearLayout>
     </ScrollView>
 
-    <!--
-      Band behind the fixed header (frosted glass, or the page colour when glass is off).
-      Its bottom edge is a gradient, so content scrolling up fades out instead of being
-      cut off. It spans the dashboard; StickyDashboardLayout sets how far down it draws
-      (bottom of the docked status card + fade).
-    -->
     <com.havaem.guard.GlassBackdropView
         android:id="@+id/headerBackdrop"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="0dp"
+        android:importantForAccessibility="no" />
 
-    <FrameLayout
-        android:id="@+id/stickyHeader"
+    <LinearLayout
+        android:id="@+id/topBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/top_bar_height"
+        android:orientation="horizontal"
         android:paddingLeft="@dimen/page_horizontal_padding"
-        android:paddingTop="@dimen/sticky_top_padding"
-        android:paddingRight="@dimen/page_horizontal_padding"
-        android:clipChildren="false"
-        android:clipToPadding="false">
+        android:paddingRight="@dimen/page_horizontal_padding">
 
-        <LinearLayout
-            android:id="@+id/heroCard"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/hero_height"
-            android:orientation="vertical"
-            android:background="@drawable/hero_bg"
-            android:paddingLeft="@dimen/hero_inner_padding"
-            android:paddingTop="@dimen/hero_inner_padding"
-            android:paddingRight="@dimen/hero_inner_padding"
-            android:paddingBottom="56dp">
+        <ImageButton
+            android:id="@+id/backButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="-6dp"
+            android:background="@drawable/row_bg"
+            android:contentDescription="@string/back"
+            android:src="@drawable/ic_back"
+            android:visibility="gone" />
 
-            <LinearLayout
-                android:id="@+id/heroContent"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-                    <TextView android:id="@+id/heroTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/app_name" android:textColor="?attr/pal_text_primary" android:textSize="@dimen/hero_title_size" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14sp" android:autoSizeMaxTextSize="@dimen/hero_title_size" android:autoSizeStepGranularity="1sp" />
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/subtitle" android:textColor="?attr/pal_text_secondary" android:textSize="@dimen/hero_subtitle_size" android:maxLines="2" android:ellipsize="end" android:paddingTop="3dp" />
-                </LinearLayout>
-
-                <!--
-                  Two stacked capsules: globe + current language name (text set from code),
-                  and the theme picker (ThemePanel grows out of it).
-                -->
-                <LinearLayout
-                    android:id="@+id/heroActions"
-                    android:layout_width="@dimen/language_button_width"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="@dimen/language_button_margin_start"
-                    android:orientation="vertical">
-
-                    <Button
-                        android:id="@+id/languageButton"
-                        style="@style/HeroCapsule"
-                        android:drawableLeft="@drawable/ic_language" />
-
-                    <Button
-                        android:id="@+id/themeButton"
-                        style="@style/HeroCapsule"
-                        android:layout_marginTop="@dimen/hero_capsule_gap"
-                        android:drawableLeft="@drawable/ic_palette"
-                        android:text="@string/theme_title" />
-                </LinearLayout>
-            </LinearLayout>
-        </LinearLayout>
-
-        <com.havaem.guard.CollapsingStatusCard
-            android:id="@+id/statusCard"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft="@dimen/status_card_inset"
-            android:layout_marginTop="@dimen/status_expanded_top"
-            android:layout_marginRight="@dimen/status_card_inset"
-            android:orientation="vertical"
-            android:paddingLeft="16dp"
-            android:paddingTop="16dp"
-            android:paddingRight="16dp"
-            android:paddingBottom="16dp"
-            android:elevation="8dp">
-
-            <LinearLayout
-                android:id="@+id/statusHeaderPanel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingBottom="10dp">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/status_title" android:textColor="?attr/pal_text_secondary" android:textSize="11sp" android:textStyle="bold" />
-                <!--
-                  Headline with the main action on its right. The headline shrinks (Android 8+)
-                  to stay on one line beside the button in longer languages.
-                -->
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="2dp">
-                    <TextView android:id="@+id/statusHeadline" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/status_ready" android:textColor="?attr/pal_green" android:textSize="25sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14sp" android:autoSizeMaxTextSize="25sp" android:autoSizeStepGranularity="1sp" android:drawablePadding="8dp" android:gravity="center_vertical" />
-                    <Button android:id="@+id/protectNowBtn" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginLeft="8dp" android:minWidth="0dp" android:minHeight="0dp" android:paddingLeft="13dp" android:paddingRight="15dp" android:drawableLeft="@drawable/ic_shield_check" android:drawablePadding="6dp" android:text="@string/protect_now" android:textAllCaps="false" android:textColor="?attr/pal_button_tonal_text" android:textSize="13.5sp" android:textStyle="bold" android:singleLine="true" android:background="@drawable/tonal_button_bg" android:elevation="0dp" android:stateListAnimator="@null" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/statusDetailsPanel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:clipChildren="false"
-                android:clipToPadding="false"
-                android:background="@drawable/status_header_bg"
-                android:paddingTop="2dp"
-                android:paddingBottom="2dp">
-                <TextView android:id="@+id/statusMessage" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="?attr/pal_text_secondary" android:textSize="13sp" android:paddingBottom="2dp" android:visibility="gone" />
-                <!--
-                  Status tiles in two independent columns, filled most severe first row by row
-                  (1 2 / 3 4 / 5 6). While the card collapses, each column stacks behind its
-                  first tile; once stacked, each column is swiped and cycled on its own.
-                -->
-                <com.havaem.guard.StatusTileColumns
-                    android:id="@+id/statusTileColumns"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:orientation="horizontal"
-                    android:baselineAligned="false"
-                    android:clipChildren="false"
-                    android:clipToPadding="false">
-                    <com.havaem.guard.StatusTileStack android:id="@+id/statusTileStackLeft" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:clipChildren="false" android:clipToPadding="false">
-                        <include android:id="@+id/statusTile1" layout="@layout/status_tile" android:layout_width="match_parent" android:layout_height="wrap_content" />
-                        <include android:id="@+id/statusTile3" layout="@layout/status_tile" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" />
-                        <include android:id="@+id/statusTile5" layout="@layout/status_tile" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" />
-                    </com.havaem.guard.StatusTileStack>
-                    <Space android:layout_width="6dp" android:layout_height="1dp" />
-                    <com.havaem.guard.StatusTileStack android:id="@+id/statusTileStackRight" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:clipChildren="false" android:clipToPadding="false">
-                        <include android:id="@+id/statusTile2" layout="@layout/status_tile" android:layout_width="match_parent" android:layout_height="wrap_content" />
-                        <include android:id="@+id/statusTile4" layout="@layout/status_tile" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" />
-                        <include android:id="@+id/statusTile6" layout="@layout/status_tile" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" />
-                    </com.havaem.guard.StatusTileStack>
-                </com.havaem.guard.StatusTileColumns>
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/currentValuePanel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:background="@drawable/tonal_bg"
-                android:layout_marginTop="13dp">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/current_value_title" android:textColor="?attr/pal_text_secondary" android:textSize="10sp" android:textStyle="bold" />
-                <TextView android:id="@+id/currentValueText" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="?attr/pal_text_primary" android:textSize="12.5sp" android:lineSpacingExtra="2dp" android:textIsSelectable="true" android:paddingTop="4dp" />
-            </LinearLayout>
-        </com.havaem.guard.CollapsingStatusCard>
-    </FrameLayout>
-
-</com.havaem.guard.StickyDashboardLayout>
+        <TextView
+            android:id="@+id/pageTitle"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:autoSizeMaxTextSize="22sp"
+            android:autoSizeMinTextSize="14sp"
+            android:autoSizeTextType="uniform"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:text="@string/app_name"
+            android:textColor="?attr/pal_text_primary"
+            android:textSize="22sp" />
+    </LinearLayout>
+</FrameLayout>

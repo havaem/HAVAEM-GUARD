@@ -1,16 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="fcm_apps_title">Trợ lý ứng dụng FCM</string>
-    <string name="fcm_apps_summary">Tìm ứng dụng đã cài có khai báo thành phần nhận FCM/GCM tiêu chuẩn, rồi kiểm tra trạng thái Tự khởi chạy nếu HyperOS cho phép đọc.</string>
-    <string name="scan_fcm_apps">Quét ứng dụng FCM</string>
-    <string name="collapse_fcm_apps">Thu gọn danh sách</string>
+    <string name="fcm_apps_title">Ứng dụng nhận thông báo</string>
+    <string name="scan_fcm_apps">Quét lại</string>
     <string name="scanning_fcm_apps">Đang quét…</string>
-    <string name="open_autostart_manager">Thiết lập tất cả trong HyperOS</string>
-    <string name="fcm_apps_not_scanned">Nhấn Quét ứng dụng FCM để tạo danh sách trên máy.</string>
-    <string name="fcm_apps_found">Tìm thấy %1$d ứng dụng hỗ trợ FCM</string>
-    <string name="fcm_apps_status_summary">%1$d tìm thấy · %2$d đã bật · %3$d cần chú ý · %4$d không rõ</string>
-    <string name="fcm_autostart_status_unavailable">Tìm thấy %1$d ứng dụng FCM. Bản HyperOS này không cho đọc trạng thái Tự khởi chạy. Hãy dùng Thiết lập tất cả trong HyperOS.</string>
-    <string name="no_fcm_apps">Không tìm thấy ứng dụng FCM nào của người dùng.</string>
+    <string name="open_autostart_manager">Mở danh sách Tự khởi chạy</string>
+    <string name="fcm_apps_status_summary">%1$d ứng dụng · %2$d đã bật · %3$d cần chú ý · %4$d không rõ</string>
+    <string name="fcm_autostart_status_unavailable">%1$d ứng dụng · không đọc được trạng thái</string>
+    <string name="no_fcm_apps">Không tìm thấy ứng dụng nào</string>
     <string name="app_settings">Tự khởi chạy</string>
     <string name="autostart_enabled">Đã bật</string>
     <string name="autostart_partial">Một phần</string>
@@ -18,25 +14,21 @@
     <string name="autostart_unknown">Không rõ</string>
     <string name="autostart_manager_unavailable">Không thể mở cài đặt Tự khởi chạy của HyperOS</string>
     <string name="app_settings_unavailable">Không thể mở cài đặt ứng dụng</string>
-    <string name="fcm_detection_note">Trạng thái Tự khởi chạy chỉ được đọc trong khả năng cho phép. Không rõ nghĩa là HyperOS đã chặn hoặc không cung cấp thông tin; HAVAEMGuard không bao giờ coi Không rõ là Đã tắt.</string>
 
-    <string name="appearance_title">Giao diện</string>
-    <string name="appearance_summary">Mặc định: theo hệ thống. Chỉ thay đổi giao diện, không thêm tác vụ nền.</string>
+    <string name="appearance_title">Giao diện và ngôn ngữ</string>
     <string name="theme_system">Hệ thống</string>
     <string name="theme_light">Sáng</string>
     <string name="theme_dark">Tối</string>
-    <string name="glass_material">Chất liệu nâng cao HyperOS</string>
-    <string name="glass_material_summary">Phần đầu và thẻ trạng thái dạng kính mờ, dùng hiệu ứng làm mờ của hệ thống. Tự tạm dừng khi bật Tiết kiệm pin.</string>
-    <string name="glass_material_unavailable">Không khả dụng: hệ thống này không cung cấp chất liệu nâng cao HyperOS (làm mờ hệ thống).</string>
+    <string name="glass_material">Kính mờ</string>
+    <string name="glass_material_unavailable">Máy không hỗ trợ</string>
 
     <!-- Gmail check. -->
-    <string name="gmail_title">Kiểm tra Gmail</string>
-    <string name="gmail_summary">Nhấn vào ô màu đỏ để sửa. Ứng dụng không đọc được cài đặt âm báo: hãy mở Thông báo Gmail và bật âm thanh, rung, màn hình khóa cho từng mục.</string>
-    <string name="gmail_missing">Không tìm thấy Gmail, hoặc quyền xem danh sách ứng dụng đang tắt.</string>
+    <string name="gmail_title">Gmail</string>
+    <string name="gmail_missing">Không tìm thấy Gmail</string>
     <string name="gmail_auto_sync">Tự động đồng bộ</string>
     <string name="gmail_battery">Pin không hạn chế</string>
     <string name="gmail_backup_sync">Đồng bộ dự phòng</string>
-    <string name="gmail_notifications">Thông báo Gmail</string>
+    <string name="gmail_notifications">Âm thanh và rung của Gmail</string>
     <string name="gmail_sync_now">Đồng bộ thử</string>
     <string name="gmail_sync_requested">Đã yêu cầu Gmail đồng bộ</string>
     <string name="gmail_sync_unsupported">Phiên bản Gmail này không hỗ trợ đồng bộ dự phòng</string>

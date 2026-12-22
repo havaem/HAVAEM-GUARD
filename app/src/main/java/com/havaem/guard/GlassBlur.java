@@ -20,9 +20,8 @@ import android.view.ViewParent;
  * only references their existing display lists — and the system blurs that node on the
  * RenderThread/GPU. No bitmaps are captured and no blur runs on the CPU.
  *
- * Sources must be drawn earlier in the view tree than the target (true for the dashboard:
- * scroll content, then header band, then hero, then status card), so their display lists
- * are already current when the target records them.
+ * Sources must be drawn earlier in the view tree than the target (scroll content,
+ * then the band behind the top bar), so their display lists are already current when the target records them.
  */
 @TargetApi(Build.VERSION_CODES.S)
 final class GlassBlur {

@@ -68,21 +68,106 @@
         <item name="android:splitTrack">false</item>
     </style>
 
-    <!-- Pill buttons stacked at the top right of the hero card (language, palette). -->
-    <style name="HeroCapsule">
+    <style name="MatchWrap">
         <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">@dimen/hero_capsule_height</item>
-        <item name="android:background">@drawable/hero_pill_bg</item>
-        <item name="android:drawablePadding">5dp</item>
-        <item name="android:paddingLeft">11dp</item>
-        <item name="android:paddingRight">10dp</item>
-        <item name="android:singleLine">true</item>
-        <item name="android:ellipsize">end</item>
-        <item name="android:textAllCaps">false</item>
-        <item name="android:textColor">?attr/pal_blue</item>
-        <item name="android:textSize">13sp</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+
+    <style name="Card" parent="MatchWrap">
+        <item name="android:layout_marginTop">@dimen/card_gap</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@drawable/card_bg</item>
+        <item name="android:padding">18dp</item>
+    </style>
+
+    <style name="CardTitle" parent="MatchWrap">
+        <item name="android:textColor">?attr/pal_text_primary</item>
+        <item name="android:textSize">16sp</item>
         <item name="android:textStyle">bold</item>
+        <item name="android:layout_marginBottom">4dp</item>
+    </style>
+
+    <style name="CardBody" parent="MatchWrap">
+        <item name="android:textColor">?attr/pal_text_secondary</item>
+        <item name="android:textSize">13.5sp</item>
+        <item name="android:lineSpacingExtra">3dp</item>
+    </style>
+
+    <!-- Text directly on the page background, above or below a card. -->
+    <style name="PageIntro" parent="CardBody">
+        <item name="android:layout_marginTop">@dimen/card_gap</item>
+        <item name="android:paddingLeft">6dp</item>
+        <item name="android:paddingRight">6dp</item>
+    </style>
+
+    <style name="FieldLabel" parent="CardBody">
+        <item name="android:layout_marginTop">14dp</item>
+    </style>
+
+    <style name="Input" parent="MatchWrap">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:layout_marginBottom">6dp</item>
+        <item name="android:background">@drawable/input_bg</item>
+        <item name="android:paddingLeft">14dp</item>
+        <item name="android:paddingRight">14dp</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textColor">?attr/pal_text_primary</item>
+        <item name="android:textColorHint">?attr/pal_text_secondary</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="SwitchRow" parent="MatchWrap">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">8dp</item>
+        <item name="android:textColor">?attr/pal_text_primary</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <!-- Kept clear of the switch above it, so the text column stays aligned. -->
+    <style name="SwitchSummary" parent="CardBody">
+        <item name="android:layout_marginTop">-6dp</item>
+        <item name="android:layout_marginEnd">68dp</item>
+    </style>
+
+    <style name="RowDivider">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">1dp</item>
+        <item name="android:layout_marginTop">14dp</item>
+        <item name="android:layout_marginBottom">6dp</item>
+        <item name="android:background">?attr/pal_divider</item>
+    </style>
+
+    <style name="PrimaryButton" parent="MatchWrap">
+        <item name="android:minHeight">52dp</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:background">@drawable/primary_button_bg</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
         <item name="android:elevation">0dp</item>
         <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <style name="SecondaryButton" parent="PrimaryButton">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:background">@drawable/secondary_button_bg</item>
+        <item name="android:textColor">?attr/pal_text_primary</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+
+    <style name="Chevron">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:paddingLeft">10dp</item>
+        <item name="android:paddingBottom">2dp</item>
+        <item name="android:text">›</item>
+        <item name="android:textColor">?attr/pal_text_secondary</item>
+        <item name="android:textSize">20sp</item>
     </style>
 </resources>

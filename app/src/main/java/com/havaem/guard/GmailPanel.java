@@ -5,7 +5,7 @@ import android.content.pm.PackageManager;
 import android.view.View;
 import android.widget.Toast;
 
-/** The "Gmail check" card: what must be on for Gmail to notify, with a tap to fix each. */
+/** The Gmail page: what must be on for Gmail to notify, with a tap to fix each. */
 final class GmailPanel {
     private final MainActivity activity;
     private final View checks;
@@ -21,11 +21,12 @@ final class GmailPanel {
                 toast(GmailSync.request() ? R.string.gmail_sync_requested : R.string.gmail_sync_unsupported));
     }
 
-    void refresh(String whitelist) {
+    /** Returns how many checks need fixing, or -1 when Gmail was not found. */
+    int refresh(String whitelist) {
         boolean installed = isInstalled();
         checks.setVisibility(installed ? View.VISIBLE : View.GONE);
         missing.setVisibility(installed ? View.GONE : View.VISIBLE);
-        if (!installed) return;
+        if (!installed) return -1;
 
         boolean autoSync = ContentResolver.getMasterSyncAutomatically();
         activity.bindStatusRow(activity.findViewById(R.id.gmailTileSync), R.string.gmail_auto_sync,
@@ -55,6 +56,9 @@ final class GmailPanel {
         activity.bindStatusRow(activity.findViewById(R.id.gmailTileBackup), R.string.gmail_backup_sync,
                 supported ? R.string.status_value_yes : R.string.status_value_no,
                 supported ? MainActivity.TONE_GOOD : MainActivity.TONE_NEUTRAL, null);
+
+        boolean autostartOff = !autostartOn && autostart != AutostartStatusReader.Status.UNKNOWN;
+        return (autoSync ? 0 : 1) + (autostartOff ? 1 : 0) + (unrestricted ? 0 : 1);
     }
 
     private boolean isInstalled() {

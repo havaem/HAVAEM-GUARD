@@ -3,11 +3,8 @@
 #
 #   tools/ui_screenshots.sh <apk> <output-dir>
 #
-# UI_PASSES picks what runs: "shots" (default) for the screenshot review, "demos" for the
-# slow-motion demo recordings used in the README (tools/record_demos.sh), or both.
-#
 # Used by .github/workflows/ui-screenshots.yml. This is stock Android, not HyperOS:
-# it checks layout, theming, glass, languages and the collapse animation, not the
+# it checks layout, theming, glass, and languages, not the
 # Xiaomi-specific whitelist / Autostart behaviour.
 set -uo pipefail
 
@@ -16,7 +13,6 @@ OUT="$2"
 PKG=com.havaem.guard
 ACTIVITY="$PKG/.MainActivity"
 UI_XML=/tmp/havaemguard-ui.xml
-UI_PASSES="${UI_PASSES:-shots}"
 mkdir -p "$OUT"
 
 log() { echo "[ui] $*"; }
@@ -137,66 +133,39 @@ adb shell pm clear-permission-flags "$PKG" android.permission.POST_NOTIFICATIONS
 adb logcat -c || true
 adb shell cmd uimode night no
 
-if [[ " $UI_PASSES " == *" shots "* ]]; then
-# --- Light, English, 411dp ---
-launch_fresh
-shot 01-light-initial
-tap_text 'protect now' && shot 02-light-repaired
-tap_text 'automatic protection' && sleep 2 && settle_app
-shot 03-light-protected
-drag_up 250;  shot 04-light-scroll-250
-drag_up 250;  shot 05-light-scroll-500
-drag_up 200;  shot 06-light-scroll-700
-drag_up 300;  shot 06b-light-scroll-1000
-# Fully stacked: throw the front row out with a fast swipe, then try a short slow drag
-# that should spring back. The most severe tile is in the front row.
-front=$(find_node 'havaemguard whitelist|modify settings')
-if [ -n "$front" ]; then
-  # Stacked tiles all sit in the front slot, so this spot is reused for every gesture
-  # below (looking a tile up by its text could match the page behind the docked card).
-  set -- $front
-  fx=$1
-  fy=$2
-  adb shell input swipe "$fx" "$fy" $(( fx + 700 )) "$fy" 90
-  shot 06c-light-swiped-out 1.5
-  adb shell input swipe "$fx" "$fy" $(( fx + 120 )) $(( fy + 40 )) 1500
-  shot 06d-light-sprung-back 1.5
-  # Two flicks back to back, the second starting while the first is still settling: both
-  # must cycle the stack (not scroll the page or get dropped), so the column's third tile
-  # ends up in front. (Three would cycle a three-tile column back to the start.)
-  for _ in 1 2; do adb shell input swipe "$fx" "$fy" $(( fx + 700 )) "$fy" 80; done
-  shot 06f-light-after-rapid 1.5
-fi
-if scroll_until_visible 'scan fcm apps'; then
-  tap_text 'scan fcm apps' && shot 07-light-fcm-scan 4
-fi
-for _ in 1 2 3 4; do drag_up 900; done
-shot 08-light-bottom
+# Opens each page from Home (rows are found by their English or Vietnamese title), then goes back.
+PAGES='persistent notification|thông báo thường trực;gmail;apps with push notifications|ứng dụng nhận thông báo;appearance and language|giao diện và ngôn ngữ;details and tools|chi tiết và công cụ'
+shoot_pages() {
+  local prefix=$1 n=1 title
+  shot "$prefix-home"
+  while IFS= read -r title; do
+    scroll_until_visible "$title" && tap_text "$title" && shot "$prefix-page-$n" 3
+    adb shell input keyevent 4
+    sleep 1
+    n=$((n + 1))
+  done < <(tr ';' '\n' <<<"$PAGES")
+}
 
-# --- Dark ---
+launch_fresh
+shot 01-first-run
+tap_text 'turn on protection' && sleep 2 && settle_app
+shoot_pages 02-light
+
 adb shell cmd uimode night yes
 launch_fresh
-shot 09-dark-top
-drag_up 500;  shot 10-dark-scroll-500
-drag_up 700;  shot 11-dark-scroll-1200
-for _ in 1 2 3 4; do drag_up 900; done
-shot 12-dark-bottom
+shoot_pages 03-dark
 
-# --- Vietnamese (per-app locale, Android 13+) ---
 adb shell cmd uimode night no
 adb shell cmd locale set-app-locales "$PKG" --locales vi
 launch_fresh
-shot 13-vi-top
-drag_up 500;  shot 14-vi-scroll-500
-for _ in 1 2 3 4 5; do drag_up 900; done
-shot 15-vi-bottom
+shoot_pages 04-vi
 adb shell cmd locale set-app-locales "$PKG" --locales ""
 
-# --- Compact width: 360dp ---
 adb shell wm density 480
+adb shell settings put system font_scale 1.3
 launch_fresh
-shot 16-360dp-top
-drag_up 500;  shot 17-360dp-scroll-500
+shoot_pages 05-360dp-large-text
+adb shell settings put system font_scale 1.0
 adb shell wm density reset
 
 # Taps a theme in the Theme panel's horizontal strip, swiping the strip toward it first
@@ -238,13 +207,14 @@ PY
   return 1
 }
 
-# --- Themes: the panel that grows out of the Theme capsule, every theme in both modes ---
+# --- Themes: the panel that grows out of the Theme row, every theme in both modes ---
 # Animations are off for deterministic shots; turn them on here so the panel morph and
 # the page crossfade run, and record them to check frame by frame. The panel stays open
 # after a theme is picked, so each shot shows the recoloured panel over the page.
 adb shell settings put global animator_duration_scale 1
 adb shell cmd uimode night no
 launch_fresh
+scroll_until_visible 'appearance and language' && tap_text 'appearance and language' && sleep 1
 adb shell screenrecord --time-limit 12 /sdcard/theme-panel.mp4 >/dev/null 2>&1 &
 REC=$!
 sleep 0.5
@@ -274,12 +244,6 @@ adb shell input keyevent 4
 shot 36-theme-closed-dark 1
 adb shell cmd uimode night no
 adb shell settings put global animator_duration_scale 0
-fi
-
-if [[ " $UI_PASSES " == *" demos "* ]]; then
-  # shellcheck source=record_demos.sh
-  source "$(dirname "$0")/record_demos.sh"
-fi
 
 # Any crash of the app during the run ends up here.
 adb logcat -d -b crash > "$OUT/crash-log.txt" 2>/dev/null || true

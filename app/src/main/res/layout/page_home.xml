@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+    <LinearLayout
+        style="@style/Card"
+        android:background="@drawable/hero_bg"
+        android:gravity="center_horizontal"
+        android:paddingTop="26dp"
+        android:paddingBottom="20dp">
+        <ImageView
+            android:id="@+id/statusMark"
+            android:layout_width="104dp"
+            android:layout_height="104dp"
+            android:importantForAccessibility="no"
+            android:padding="26dp"
+            android:src="@drawable/ic_stat_bell" />
+        <TextView
+            android:id="@+id/statusHeadline"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:textSize="26sp" />
+        <TextView
+            android:id="@+id/statusMessage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:lineSpacingExtra="3dp"
+            android:textColor="?attr/pal_text_secondary"
+            android:textSize="14sp" />
+        <Button
+            android:id="@+id/primaryBtn"
+            style="@style/PrimaryButton"
+            android:layout_marginTop="20dp" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/stepsCard" style="@style/Card">
+        <TextView style="@style/CardTitle" android:text="@string/steps_title" />
+        <LinearLayout android:id="@+id/stepsList" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+    </LinearLayout>
+    <LinearLayout style="@style/Card">
+        <Switch android:id="@+id/protectionSwitch" style="@style/SwitchRow" android:text="@string/automatic_protection" />
+        <View style="@style/RowDivider" />
+        <Switch android:id="@+id/sleepSwitch" style="@style/SwitchRow" android:text="@string/sleep_protection" />
+        <TextView style="@style/SwitchSummary" android:text="@string/sleep_protection_summary" />
+    </LinearLayout>
+    <LinearLayout style="@style/Card" android:padding="6dp">
+        <include android:id="@+id/rowNotification" layout="@layout/menu_row" />
+        <include android:id="@+id/rowGmail" layout="@layout/menu_row" />
+        <include android:id="@+id/rowApps" layout="@layout/menu_row" />
+        <include android:id="@+id/rowAppearance" layout="@layout/menu_row" />
+        <include android:id="@+id/rowTools" layout="@layout/menu_row" />
+    </LinearLayout>
+
+</LinearLayout>

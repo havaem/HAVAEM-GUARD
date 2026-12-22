@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+    <LinearLayout style="@style/Card">
+        <TextView android:id="@+id/fcmAppsStatusText" style="@style/CardBody" android:accessibilityLiveRegion="polite" />
+        <Button android:id="@+id/openAutostartBtn" style="@style/PrimaryButton" android:text="@string/open_autostart_manager" />
+        <Button android:id="@+id/scanFcmAppsBtn" style="@style/SecondaryButton" android:text="@string/scan_fcm_apps" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/fcmAppsContainer" style="@style/Card" android:paddingTop="8dp" android:paddingBottom="8dp" android:visibility="gone" />
+</LinearLayout>

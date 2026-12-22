@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+    <LinearLayout style="@style/Card">
+        <TextView style="@style/CardTitle" android:text="@string/brightness_title" />
+        <RadioGroup android:id="@+id/appearanceGroup" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:background="@drawable/segmented_group_bg" android:orientation="horizontal">
+            <RadioButton android:id="@+id/themeSystem" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:background="@drawable/segment_item_bg" android:button="@null" android:gravity="center" android:singleLine="true" android:text="@string/theme_system" android:textSize="14sp" />
+            <RadioButton android:id="@+id/themeLight" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:background="@drawable/segment_item_bg" android:button="@null" android:gravity="center" android:singleLine="true" android:text="@string/theme_light" android:textSize="14sp" />
+            <RadioButton android:id="@+id/themeDark" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:background="@drawable/segment_item_bg" android:button="@null" android:gravity="center" android:singleLine="true" android:text="@string/theme_dark" android:textSize="14sp" />
+        </RadioGroup>
+    </LinearLayout>
+    <LinearLayout style="@style/Card" android:padding="6dp">
+        <include android:id="@+id/themeButton" layout="@layout/menu_row" />
+        <include android:id="@+id/languageButton" layout="@layout/menu_row" />
+    </LinearLayout>
+    <LinearLayout style="@style/Card">
+        <Switch android:id="@+id/glassSwitch" style="@style/SwitchRow" android:text="@string/glass_material" />
+        <TextView android:id="@+id/glassSummary" style="@style/SwitchSummary" android:text="@string/glass_material_unavailable" />
+    </LinearLayout>
+
+</LinearLayout>

@@ -22,12 +22,14 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.provider.Settings;
+import android.widget.Toast;
 
 public class GuardService extends Service {
     // v2 intentionally uses a new channel id. Android does not allow an app to raise
     // an existing channel from IMPORTANCE_MIN to IMPORTANCE_LOW after creation.
-    private static final String CHANNEL_ID = "fcm_guard_persistent_v2";
+    static final String CHANNEL_ID = "fcm_guard_persistent_v2";
     private static final int NOTIFICATION_ID = 426;
+    private static final String ACTION_RECONNECT = "com.havaem.guard.RECONNECT";
     private static final long UNLOCK_RECONNECT_MS = 2L * 60L * 1000L;
     private static final long NETWORK_SETTLE_MS = 20L * 1000L;
     static final long FALLBACK_INTERVAL_MS = 30L * 60L * 1000L;
@@ -36,6 +38,9 @@ public class GuardService extends Service {
     private String observedKey;
     private String observedRequiredItem;
     private boolean foreground;
+    /** What the automatic text currently says, and whether it must not be hidden. */
+    private String statusText;
+    private boolean statusIsProblem;
     /** null until the first onStartCommand(); then the notification mode last applied. */
     private Boolean appliedPersistentMode;
     private boolean fallbackScheduled;
@@ -95,6 +100,10 @@ public class GuardService extends Service {
             handler.post(fallbackCheck);
             fallbackScheduled = true;
         }
+        if (intent != null && ACTION_RECONNECT.equals(intent.getAction())) {
+            if (!repair(true)) FcmReconnect.kick(this);
+            Toast.makeText(this, R.string.wake_sent, Toast.LENGTH_SHORT).show();
+        }
         return START_STICKY;
     }
 
@@ -143,12 +152,16 @@ public class GuardService extends Service {
             FcmReconnect.kick(this);
             long now = SystemClock.uptimeMillis();
             backoff.onRepair(now);
-            int text = backoff.isRepeating(now)
-                    ? R.string.notification_repeated : R.string.notification_repaired;
-            refreshNotification(getString(text) + " · " +
-                    GuardLog.formatTime(this, System.currentTimeMillis()));
-        } else if (!result.success && notifyFailure && foreground) {
-            refreshNotification(result.message);
+            boolean repeating = backoff.isRepeating(now);
+            int text = repeating ? R.string.notification_repeated : R.string.notification_repaired;
+            setStatus(getString(text) + " · " +
+                    GuardLog.formatTime(this, System.currentTimeMillis()), repeating);
+        } else if (result.success) {
+            // Healthy again: drop an old warning, and move the "last check" time on.
+            if (statusIsProblem) setStatus(getString(R.string.notification_active), false);
+            else if (NotificationStyle.load(this).showTime) refreshNotification();
+        } else if (notifyFailure) {
+            setStatus(result.message, true);
         }
         return result.changed;
     }
@@ -197,7 +210,8 @@ public class GuardService extends Service {
             // Always re-enter the foreground: a startForegroundService() call must be
             // answered with startForeground(), and it re-posts the notification after the
             // user re-enables notifications in system settings.
-            startForeground(NOTIFICATION_ID, buildNotification(getString(R.string.notification_active)));
+            if (!statusIsProblem) statusText = getString(R.string.notification_active);
+            startForeground(NOTIFICATION_ID, buildNotification());
             foreground = true;
         } else if (modeChanged) {
             if (foreground) stopForeground(true);
@@ -268,13 +282,20 @@ public class GuardService extends Service {
 
     @Override public IBinder onBind(Intent intent) { return null; }
 
-    private void refreshNotification(String text) {
-        if (!foreground) return;
-        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-        if (nm != null) nm.notify(NOTIFICATION_ID, buildNotification(text));
+    private void setStatus(String text, boolean problem) {
+        statusText = text;
+        statusIsProblem = problem;
+        refreshNotification();
     }
 
-    private Notification buildNotification(String text) {
+    private void refreshNotification() {
+        if (!foreground) return;
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (nm != null) nm.notify(NOTIFICATION_ID, buildNotification());
+    }
+
+    private Notification buildNotification() {
+        NotificationStyle style = NotificationStyle.load(this);
         Intent open = new Intent(this, MainActivity.class);
         PendingIntent pi = PendingIntent.getActivity(
                 this, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
@@ -286,16 +307,25 @@ public class GuardService extends Service {
             builder = new Notification.Builder(this).setPriority(Notification.PRIORITY_LOW);
         }
 
+        if (style.showAction) {
+            PendingIntent reconnectIntent = PendingIntent.getService(this, 1,
+                    new Intent(this, GuardService.class).setAction(ACTION_RECONNECT),
+                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+            builder.addAction(new Notification.Action.Builder(
+                    0, getString(R.string.notif_reconnect), reconnectIntent).build());
+        }
+        long checkedAt = GuardLog.lastCheckAt(this);
         return builder
-                .setSmallIcon(android.R.drawable.stat_notify_sync_noanim)
-                .setContentTitle(getString(R.string.app_name))
-                .setContentText(text)
+                .setSmallIcon(NotificationStyle.ICONS[style.icon])
+                .setContentTitle(style.title.isEmpty() ? getString(R.string.app_name) : style.title)
+                .setContentText(NotificationStyle.pick(style.text, statusText, statusIsProblem))
                 .setContentIntent(pi)
                 .setCategory(Notification.CATEGORY_SERVICE)
                 .setVisibility(Notification.VISIBILITY_PRIVATE)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
-                .setShowWhen(false)
+                .setShowWhen(style.showTime && checkedAt > 0L)
+                .setWhen(checkedAt)
                 .build();
     }
 }

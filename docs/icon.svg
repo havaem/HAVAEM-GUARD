@@ -1,13 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" role="img" aria-labelledby="title desc">
-  <title id="title">HAVAEMGuard icon</title>
-  <desc id="desc">A centered blue shield with Google-inspired color fields and a white notification bell.</desc>
-  <rect width="108" height="108" fill="#ffffff"/>
-  <path fill="#4285F4" d="M54 14 86 29v22c0 20-12 33-32 43-20-10-32-23-32-43V29Z"/>
-  <path fill="#FBBC04" d="M54 22 31 33v17c0 16 9 26 23 35Z"/>
-  <path fill="#EA4335" d="M54 22 77 33v12l-23-8Z"/>
-  <path fill="#34A853" d="m54 37 23 8v5c0 16-9 26-23 35Z"/>
-  <path fill="#fff" d="M54 37c-7.8 0-12.8 6.1-12.8 13.8v7.4l-4.4 5.5c-.6.8 0 2 1.1 2h32.2c1.1 0 1.7-1.2 1.1-2l-4.4-5.5v-7.4C66.8 43.1 61.8 37 54 37Z"/>
-  <path fill="#fff" d="M49.2 69c.7 4 2.6 6.2 4.8 6.2s4.1-2.2 4.8-6.2Z"/>
-  <path fill="#4285F4" d="M34.9 45.7c-3.1 4.2-3.1 9.9 0 14.1l3.9-2.9c-1.8-2.5-1.8-5.8 0-8.3Z"/>
-  <path fill="#4285F4" d="m73.1 45.7-3.9 2.9c1.8 2.5 1.8 5.8 0 8.3l3.9 2.9c3.1-4.2 3.1-9.9 0-14.1Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-label="HAVAEMGuard">
+  <rect width="72" height="72" rx="18" fill="#16244A"/>
+  <g transform="translate(-18 -21)">
+    <path fill="#fff" d="M54,33C44.6,33 38,40 38,49V60C38,62 37,63.6 35.6,65L33.6,67C32,68.7 33.2,71.5 35.5,71.5H72.5C74.8,71.5 76,68.7 74.4,67L72.4,65C71,63.6 70,62 70,60V49C70,40 63.4,33 54,33ZM57,43.5A8,8 0 1,0 64,56.5A10,10 0 1,1 57,43.5Z"/>
+    <path fill="#fff" d="M47.5,75H60.5C60.5,78.6 57.6,81.5 54,81.5S47.5,78.6 47.5,75Z"/>
+    <circle cx="71" cy="39" r="10" fill="#16244A"/>
+    <circle cx="71" cy="39" r="7" fill="#FFB627"/>
+  </g>
 </svg>
