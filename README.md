@@ -49,6 +49,8 @@ Cần JDK 17 và Android SDK 35.
 
 Để ký APK, đặt các biến môi trường `HAVAEMGUARD_KEYSTORE_FILE`, `HAVAEMGUARD_KEYSTORE_PASSWORD`, `HAVAEMGUARD_KEY_ALIAS` và `HAVAEMGUARD_KEY_PASSWORD`. Khi không có, bản release sẽ không được ký; dùng `:app:assembleDebug` để có APK cài được ngay.
 
+Mỗi lần push lên `main` (trừ khi chỉ sửa file `.md`), GitHub Actions build APK, tăng phiên bản và đăng lên **Releases**. Việc này cần ba Secrets: `SIGNING_KEYSTORE_BASE64`, `SIGNING_KEYSTORE_PASSWORD` và `SIGNING_KEY_ALIAS`. Khi thiếu, APK chỉ được ký bằng khóa tạm và lưu trong Actions.
+
 Không nâng `targetSdk 22`: Android chỉ cho ứng dụng nhắm tới SDK 22 trở xuống ghi vào các danh sách riêng của Xiaomi.
 
 ## Giấy phép
