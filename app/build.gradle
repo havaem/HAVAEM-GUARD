@@ -1,0 +1,58 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Release signing comes from the environment (CI writes the keystore from a repository
+// secret). Without it, assembleRelease still works locally and produces an unsigned APK.
+def releaseKeystore = System.getenv('HAVAEMGUARD_KEYSTORE_FILE')
+
+android {
+    namespace 'com.havaem.guard'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.havaem.guard"
+        minSdk 21
+        targetSdk 22
+        versionCode 1
+        versionName "1.0.0"
+    }
+
+    signingConfigs {
+        if (releaseKeystore) {
+            release {
+                storeFile file(releaseKeystore)
+                storePassword System.getenv('HAVAEMGUARD_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('HAVAEMGUARD_KEY_ALIAS')
+                keyPassword System.getenv('HAVAEMGUARD_KEY_PASSWORD') ?: System.getenv('HAVAEMGUARD_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            // Not debuggable, R8-optimized and resource-shrunk.
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (releaseKeystore) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    lint {
+        // targetSdk 22 is deliberate (see README: it keeps the WRITE_SETTINGS path to
+        // Xiaomi's private whitelist key). The app is distributed outside Google Play.
+        disable.add('ExpiredTargetSdkVersion')
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+}

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HAVAEMGuard</string>
+    <string name="subtitle">Quiet FCM protection for HyperOS</string>
+    <string name="label_key">Settings key</string>
+    <string name="label_item">Required item</string>
+    <string name="save_configuration">Save configuration</string>
+    <string name="grant_modify">Grant Modify system settings</string>
+    <string name="protect_now">Protect now</string>
+    <string name="wake_fcm">Wake FCM now</string>
+    <string name="open_fcm_diag">Open FCM diagnostics</string>
+    <string name="status_title">Status</string>
+    <string name="current_value_title">Current whitelist value</string>
+    <string name="language">Language</string>
+    <string name="follow_system">Follow system</string>
+    <string name="default_key">MILLET_NO_RESTRICT_APP</string>
+    <string name="default_required_item">com.google.android.gms</string>
+
+    <string name="protection_title">Protection</string>
+    <string name="automatic_protection">Automatic protection</string>
+    <string name="automatic_protection_summary">Event-driven monitoring of only the FCM whitelist key. A non-waking 30-minute fallback check is used only as insurance.</string>
+    <string name="persistent_notification">Persistent notification</string>
+    <string name="persistent_notification_summary">Recommended ON for maximum reliability. Turn it OFF to remove the ongoing notification and use background-only mode; HyperOS may then stop the service more easily.</string>
+    <string name="sleep_protection">Sleep protection</string>
+    <string name="sleep_protection_summary">Keeps FCM connected while the phone sleeps. Protects Google Play services from the HyperOS 4 night freeze (23:00–07:59) and reconnects FCM about every 15 minutes. Uses slightly more battery. Turn it OFF before uninstalling to remove its system entries.</string>
+    <string name="actions_title">Tools</string>
+    <string name="advanced_title">Advanced configuration</string>
+
+    <string name="helper_text">Low-power design: the service reacts to changes in the two FCM exemption lists instead of polling. FCM is asked to reconnect after a repair, after a network change, every 30 minutes, and about every 15 minutes when Sleep protection is on.</string>
+    <string name="note_text">Recommended on HyperOS: keep Autostart enabled and battery mode set to No restrictions. Developer options, USB debugging and Wireless debugging are not required.</string>
+
+    <string name="status_protected">Protected</string>
+    <string name="status_ready">Ready</string>
+    <string name="status_attention">Needs attention</string>
+    <string name="status_label_permission">Modify settings</string>
+    <string name="status_label_protection">Automatic protection</string>
+    <string name="status_label_required_item">Required item present</string>
+    <string name="status_label_background_mode">Background mode</string>
+    <string name="status_value_granted">Granted</string>
+    <string name="status_value_not_granted">Not granted</string>
+    <string name="status_value_enabled">Enabled</string>
+    <string name="status_value_disabled">Disabled</string>
+    <string name="status_value_yes">Yes</string>
+    <string name="status_value_no">No</string>
+    <string name="status_value_foreground">Foreground service</string>
+    <string name="status_value_quiet">Background only</string>
+    <string name="status_label_self_whitelist">HAVAEMGuard whitelist</string>
+    <string name="status_label_self_autostart">HAVAEMGuard autostart</string>
+
+    <string name="saved">Configuration saved</string>
+    <string name="repaired">Repaired / protected</string>
+    <string name="already_protected">Already protected</string>
+    <string name="missing_current">(missing)</string>
+    <string name="permission_missing">Modify system settings permission is not granted</string>
+    <string name="service_started">Automatic protection started</string>
+    <string name="service_stopped">Automatic protection stopped</string>
+    <string name="wake_sent">Heartbeat / reconnect broadcast sent</string>
+    <string name="diagnostics_unavailable">FCM diagnostics activity was not found</string>
+    <string name="write_rejected">System rejected the write</string>
+    <string name="write_failed">Write failed: %1$s</string>
+
+    <string name="notification_channel_name">HAVAEMGuard protection</string>
+    <string name="notification_channel_description">Low-priority notification used to keep automatic FCM protection reliable</string>
+    <string name="notification_active">Protection active · event-driven</string>
+    <string name="notification_repaired">Whitelist repaired · FCM protected</string>
+
+    <!-- Themes (colour palettes; picker in the hero card). -->
+    <string name="theme_title">Theme</string>
+    <string name="theme_preview_hint">Previews follow the current light or dark mode</string>
+    <string name="palette_classic">Classic</string>
+    <string name="palette_hyper_blue">HyperOS Blue</string>
+    <string name="palette_guardian_teal">Guardian Teal</string>
+    <string name="palette_indigo_dusk">Indigo Dusk</string>
+    <string name="palette_google">Google Classic</string>
+    <string name="palette_sakura">Sakura</string>
+    <string name="palette_sunset_amber">Sunset Amber</string>
+    <string name="palette_graphite">Graphite</string>
+    <string name="palette_aurora">Aurora</string>
+
+    <!-- Guard activity log. -->
+    <string name="activity_title">Activity</string>
+    <string name="activity_no_check">No check recorded yet</string>
+    <string name="activity_last_check">Last check: %1$s</string>
+    <string name="activity_no_repairs">No repairs needed so far</string>
+    <string name="activity_repairs">Repairs: %1$d · last: %2$s</string>
+    <string name="activity_interrupted">Protection was interrupted for about %1$s (noticed %2$s). Check Autostart and set battery to No restrictions.</string>
+    <string name="activity_start_failed">Protection could not start in the background (%1$s): %2$s</string>
+    <string name="notification_repeated">HyperOS keeps removing FCM · retrying more slowly</string>
+</resources>
