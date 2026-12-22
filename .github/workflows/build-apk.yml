@@ -48,8 +48,8 @@ jobs:
       - name: Install Android SDK packages
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
-      # Release signing. Preferred source: repository secrets (see README, "Release
-      # signing"). The key that older releases were signed with lived only in the Actions
+      # Release signing. Preferred source: the SIGNING_* repository
+      # secrets. The key that older releases were signed with lived only in the Actions
       # cache; it is restored read-only as a fallback and never re-saved.
       - name: Restore legacy CI signing key
         if: env.HAS_SIGNING_SECRET != 'true'
@@ -83,11 +83,8 @@ jobs:
             ALIAS=havaemguarddebug
             KEY_PASS=android
             SOURCE=legacy-cache
-          elif [ "$GITHUB_REF" = "refs/heads/main" ]; then
-            echo "::error::No release signing key. Add the SIGNING_KEYSTORE_BASE64, SIGNING_KEYSTORE_PASSWORD and SIGNING_KEY_ALIAS repository secrets (README: Release signing). Refusing to publish a release signed with a throwaway key, because users could not upgrade over it."
-            exit 1
           else
-            # Branch builds without secrets: throwaway key, test artifacts only.
+            # No secrets: throwaway key, test artifact only (the release step below skips it).
             STORE_PASS=$(openssl rand -hex 16)
             echo "::add-mask::$STORE_PASS"
             ALIAS=havaemguard-ephemeral
