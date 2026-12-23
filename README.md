@@ -1,5 +1,7 @@
 <div align="center">
 
+**Tiếng Việt** · [English](README.en.md)
+
 <img src="docs/hero.png" alt="HAVAEMGuard: giữ thông báo đẩy hoạt động trên HyperOS, kể cả khi máy ngủ" />
 
 <br><br>
@@ -52,8 +54,10 @@ Không cần root hay Shizuku.
 ## Cài đặt
 
 1. Tải và cài APK từ [bản mới nhất](https://github.com/havaem/HAVAEM-GUARD/releases/latest).
-2. Mở ứng dụng, nhấn **Bật bảo vệ** và cấp quyền **Sửa đổi cài đặt hệ thống**.
-3. Bật **Tự khởi chạy** và đặt pin **Không hạn chế** cho HAVAEMGuard và các ứng dụng cần nhận thông báo.
+2. Mở ứng dụng và làm theo trang **Thiết lập nhanh**.
+3. Bật **Tự khởi chạy** và đặt pin **Không hạn chế** cho các ứng dụng cần nhận thông báo.
+
+App theo ngôn ngữ của máy: máy tiếng Việt dùng tiếng Việt, còn lại dùng tiếng Anh. Có thể đổi trong app.
 
 <details>
 <summary>Máy báo ứng dụng dành cho Android quá cũ?</summary>
