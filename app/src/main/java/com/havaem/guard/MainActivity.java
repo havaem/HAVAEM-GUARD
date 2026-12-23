@@ -56,7 +56,11 @@ public class MainActivity extends Activity {
     private static final String STATE_PAGE = "page";
     private static final String STATE_HOME_SCROLL = "home_scroll";
     private static final String STATE_ENABLE_PENDING = "enable_pending";
+    // HyperOS hides whether these are set, so opening them once counts as done.
     private static final String KEY_AUTOSTART_SEEN = "autostart_seen";
+    private static final String KEY_BATTERY_SEEN = "battery_seen";
+    private static final String KEY_PLAY_STORE_SEEN = "play_store_seen";
+    private static final String KEY_SETUP_SHOWN = "setup_shown";
 
     /** Same order as R.array.interval_entries. */
     private static final int[] CHECK_MINUTES = {15, 30, 60};
@@ -64,21 +68,23 @@ public class MainActivity extends Activity {
     /** Pages share one scroll view; only one is visible. The first is Home. */
     private static final int[] PAGES = {
             R.id.pageHome, R.id.pageNotification, R.id.pageApps,
-            R.id.pageHelp, R.id.pageAppearance, R.id.pageTools
+            R.id.pageHelp, R.id.pageAppearance, R.id.pageTools, R.id.pageSetup
     };
     private static final int[] PAGE_TITLES = {
             R.string.app_name, R.string.persistent_notification, R.string.fcm_apps_title,
-            R.string.help_title, R.string.appearance_title, R.string.tools_title
+            R.string.help_title, R.string.appearance_title, R.string.tools_title, R.string.setup_title
     };
     private static final int[] PAGE_ROWS = {
-            0, R.id.rowNotification, R.id.rowApps, R.id.rowHelp, R.id.rowAppearance, R.id.rowTools
+            0, R.id.rowNotification, R.id.rowApps, R.id.rowHelp, R.id.rowAppearance, R.id.rowTools,
+            R.id.rowSetup // On the help page.
     };
     private static final int[] PAGE_ICONS = {
             0, R.drawable.ic_stat_bell, R.drawable.ic_apps,
-            R.drawable.ic_help, R.drawable.ic_palette, R.drawable.ic_tools
+            R.drawable.ic_help, R.drawable.ic_palette, R.drawable.ic_tools, 0
     };
     private static final int PAGE_HOME = 0;
     private static final int PAGE_APPS = 2;
+    private static final int PAGE_SETUP = 6;
 
     private EditText keyEdit;
     private EditText itemEdit;
@@ -169,6 +175,9 @@ public class MainActivity extends Activity {
             enablePending = savedInstanceState.getBoolean(STATE_ENABLE_PENDING);
             homeScroll = savedInstanceState.getInt(STATE_HOME_SCROLL);
             showPage(savedInstanceState.getInt(STATE_PAGE), false);
+        } else if (!isSeen(KEY_SETUP_SHOWN)) {
+            markSeen(KEY_SETUP_SHOWN);
+            if (!SettingsGuard.isProtectionEnabled(this)) showPage(PAGE_SETUP, false);
         }
         if (savedInstanceState != null && savedInstanceState.getBoolean(STATE_THEME_PANEL)) {
             // Recreated for a theme switch: keep the picker open, scrolled where it was.
@@ -270,7 +279,10 @@ public class MainActivity extends Activity {
 
     private void setupLanguagePicker() {
         String languageName = currentLanguageName();
+        View setupRow = findViewById(R.id.setupLanguage);
         bindMenuRow(languageButton, R.drawable.ic_language, R.string.language, languageName);
+        bindMenuRow(setupRow, R.drawable.ic_language, R.string.language, languageName);
+        setupRow.setOnClickListener(v -> languageButton.performClick());
         languageButton.setOnClickListener(v -> {
             if (Build.VERSION.SDK_INT >= 33) {
                 try {
@@ -339,6 +351,9 @@ public class MainActivity extends Activity {
         }
         int checked = selected;
         bindMenuRow(row, 0, R.string.check_interval, names[checked]);
+        View setupRow = findViewById(R.id.setupInterval);
+        bindMenuRow(setupRow, R.drawable.ic_tools, R.string.check_interval, names[checked]);
+        setupRow.setOnClickListener(v -> row.performClick());
         row.setOnClickListener(v -> new AlertDialog.Builder(this)
                 .setTitle(R.string.check_interval)
                 .setSingleChoiceItems(names, checked, (d, which) -> {
@@ -399,6 +414,7 @@ public class MainActivity extends Activity {
             findViewById(PAGE_ROWS[i]).setOnClickListener(v -> showPage(target, true));
         }
         bindMenuRow(findViewById(R.id.rowUpdate), R.drawable.ic_update, R.string.update_title, "");
+        findViewById(R.id.rowSetup).findViewById(R.id.rowIcon).setVisibility(View.GONE); // Like its neighbours.
         int accent = AppColors.get(this, R.attr.pal_blue);
         ((ImageView) findViewById(R.id.rowNotification).findViewById(R.id.rowIcon))
                 .setImageTintList(ColorStateList.valueOf(accent));
@@ -452,6 +468,23 @@ public class MainActivity extends Activity {
         row.findViewById(R.id.rowIcon).setVisibility(View.GONE);
         bindMenuRow(row, 0, titleRes, getString(hintRes));
         row.setOnClickListener(v -> action.run());
+    }
+
+    private void bindSetupRow(int rowId, int titleRes, boolean done, int doneRes, Runnable action) {
+        View row = findViewById(rowId);
+        bindMenuRow(row, done ? R.drawable.ic_stat_check : R.drawable.ic_stat_dot, titleRes,
+                getString(done ? doneRes : R.string.setup_row_todo));
+        ((ImageView) row.findViewById(R.id.rowIcon)).setImageTintList(ColorStateList.valueOf(
+                AppColors.get(this, toneText(done ? TONE_GOOD : TONE_NEUTRAL))));
+        row.setOnClickListener(v -> action.run());
+    }
+
+    private boolean isSeen(String key) {
+        return getSharedPreferences(SettingsGuard.PREFS, MODE_PRIVATE).getBoolean(key, false);
+    }
+
+    private void markSeen(String key) {
+        getSharedPreferences(SettingsGuard.PREFS, MODE_PRIVATE).edit().putBoolean(key, true).apply();
     }
 
     private void setRowSubtitle(int rowId, String text) {
@@ -612,11 +645,9 @@ public class MainActivity extends Activity {
 
         findViewById(R.id.diagBtn).setOnClickListener(v -> openFcmDiagnostics());
         // "No restrictions" on the Play Store is HyperOS's switch for its Play services firewall.
-        bindHelpRow(R.id.helpPlayStore, R.string.help_play_store, R.string.help_play_store_hint, () -> {
-            if (!HyperOsSettings.openBatterySettings(this, "com.android.vending", "Google Play Store")) {
-                toast(getString(R.string.app_settings_unavailable));
-            }
-        });
+        bindHelpRow(R.id.helpPlayStore, R.string.help_play_store, R.string.help_play_store_hint,
+                this::openPlayStoreBatterySettings);
+        findViewById(R.id.setupDone).setOnClickListener(v -> showPage(PAGE_HOME, true));
         bindHelpRow(R.id.helpSleepMode, R.string.help_sleep_mode, R.string.help_sleep_mode_hint,
                 () -> startActivity(new Intent(Settings.ACTION_SETTINGS)));
         bindHelpRow(R.id.helpDiagnostics, R.string.open_fcm_diag, R.string.help_diagnostics_hint,
@@ -765,11 +796,19 @@ public class MainActivity extends Activity {
         if (enabled && notification && !visibleForeground) {
             steps.add(new Step(R.string.step_notification, R.string.step_notification_button, this::openNotificationSettings));
         }
-        SharedPreferences prefs = getSharedPreferences(SettingsGuard.PREFS, MODE_PRIVATE);
         // HyperOS may hide the state, so ask once for a look instead of nagging.
         boolean askAutostart = selfAutostart == AutostartStatusReader.Status.UNKNOWN &&
-                !prefs.getBoolean(KEY_AUTOSTART_SEEN, false);
+                !isSeen(KEY_AUTOSTART_SEEN);
         showHome(enabled, steps, askAutostart, firstLine);
+        bindSetupRow(R.id.setupEnable, R.string.step_enable, canWrite && enabled, R.string.setup_row_done,
+                () -> setProtection(true));
+        bindSetupRow(R.id.setupAutostart, R.string.step_autostart, !selfAutostartOff && !askAutostart,
+                selfAutostart == AutostartStatusReader.Status.ENABLED ? R.string.setup_row_done : R.string.setup_row_opened,
+                this::openOwnAutostartSettings);
+        bindSetupRow(R.id.setupBattery, R.string.step_battery, isSeen(KEY_BATTERY_SEEN),
+                R.string.setup_row_opened, this::openOwnBatterySettings);
+        bindSetupRow(R.id.setupPlayStore, R.string.help_play_store, isSeen(KEY_PLAY_STORE_SEEN),
+                R.string.setup_row_opened, this::openPlayStoreBatterySettings);
 
         guardActivityText.setText(GuardLog.describe(this));
         int autostartTone = selfAutostart == AutostartStatusReader.Status.ENABLED ? TONE_GOOD
@@ -863,11 +902,7 @@ public class MainActivity extends Activity {
 
         List<Step> later = new ArrayList<>(steps.isEmpty() ? steps : steps.subList(1, steps.size()));
         if (askAutostart) {
-            later.add(new Step(R.string.step_autostart_check, 0, () -> {
-                getSharedPreferences(SettingsGuard.PREFS, MODE_PRIVATE).edit()
-                        .putBoolean(KEY_AUTOSTART_SEEN, true).apply();
-                openOwnAutostartSettings();
-            }));
+            later.add(new Step(R.string.step_autostart_check, 0, this::openOwnAutostartSettings));
         }
         if (Updater.newVersion(this) != null) later.add(new Step(R.string.step_update, 0, updatePanel::start));
         LinearLayout list = findViewById(R.id.stepsList);
@@ -948,13 +983,22 @@ public class MainActivity extends Activity {
         row.setClickable(action != null);
     }
 
+    private void openPlayStoreBatterySettings() {
+        markSeen(KEY_PLAY_STORE_SEEN);
+        if (!HyperOsSettings.openBatterySettings(this, "com.android.vending", "Google Play Store")) {
+            toast(getString(R.string.app_settings_unavailable));
+        }
+    }
+
     private void openOwnBatterySettings() {
+        markSeen(KEY_BATTERY_SEEN);
         if (!HyperOsSettings.openBatterySettings(this, getPackageName(), getString(R.string.app_name))) {
             toast(getString(R.string.app_settings_unavailable));
         }
     }
 
     private void openOwnAutostartSettings() {
+        markSeen(KEY_AUTOSTART_SEEN);
         if (!HyperOsSettings.openAppPermissionEditor(this, getPackageName()) &&
                 !HyperOsSettings.openAutoStartManager(this)) {
             toast(getString(R.string.autostart_manager_unavailable));
