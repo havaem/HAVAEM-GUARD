@@ -149,6 +149,7 @@ shoot_pages() {
 launch_fresh
 shot 01-first-run
 tap_text 'turn on protection' && sleep 2 && settle_app
+adb shell input keyevent 4 # From quick setup to Home.
 shoot_pages 02-light
 
 adb shell cmd uimode night yes

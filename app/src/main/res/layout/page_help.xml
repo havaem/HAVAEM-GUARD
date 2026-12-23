@@ -4,6 +4,7 @@
     android:layout_height="wrap_content"
     android:orientation="vertical">
     <LinearLayout style="@style/Card" android:padding="6dp">
+        <include android:id="@+id/rowSetup" layout="@layout/menu_row" />
         <include android:id="@+id/helpPlayStore" layout="@layout/menu_row" />
         <include android:id="@+id/helpSleepMode" layout="@layout/menu_row" />
         <include android:id="@+id/helpDiagnostics" layout="@layout/menu_row" />

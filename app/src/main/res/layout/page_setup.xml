@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+    <LinearLayout style="@style/Card" android:padding="6dp">
+        <include android:id="@+id/setupEnable" layout="@layout/menu_row" />
+        <include android:id="@+id/setupAutostart" layout="@layout/menu_row" />
+        <include android:id="@+id/setupBattery" layout="@layout/menu_row" />
+        <include android:id="@+id/setupPlayStore" layout="@layout/menu_row" />
+    </LinearLayout>
+    <LinearLayout style="@style/Card" android:padding="6dp">
+        <include android:id="@+id/setupInterval" layout="@layout/menu_row" />
+        <include android:id="@+id/setupLanguage" layout="@layout/menu_row" />
+    </LinearLayout>
+    <Button android:id="@+id/setupDone" style="@style/PrimaryButton" android:text="@string/setup_done" />
+</LinearLayout>

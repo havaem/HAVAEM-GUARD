@@ -115,6 +115,13 @@
     <string name="update_none">You have the latest version</string>
     <string name="update_failed">Could not update. Try again</string>
 
+    <!-- Quick setup -->
+    <string name="setup_title">Quick setup</string>
+    <string name="setup_done">Go to Home</string>
+    <string name="setup_row_done">Done</string>
+    <string name="setup_row_opened">Opened</string>
+    <string name="setup_row_todo">Tap to open</string>
+
     <!-- Help page -->
     <string name="help_title">Still missing notifications?</string>
     <string name="help_play_store">Play Store battery: No restrictions</string>

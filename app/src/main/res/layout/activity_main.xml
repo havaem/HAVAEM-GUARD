@@ -30,6 +30,7 @@
             <include android:id="@+id/pageApps" layout="@layout/page_apps" android:visibility="gone" />
             <include android:id="@+id/pageHelp" layout="@layout/page_help" android:visibility="gone" />
             <include android:id="@+id/pageAppearance" layout="@layout/page_appearance" android:visibility="gone" />
+            <include android:id="@+id/pageSetup" layout="@layout/page_setup" android:visibility="gone" />
             <include android:id="@+id/pageTools" layout="@layout/page_tools" android:visibility="gone" />
         </LinearLayout>
     </ScrollView>

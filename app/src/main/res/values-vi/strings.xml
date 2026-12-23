@@ -115,6 +115,13 @@
     <string name="update_none">Đang dùng bản mới nhất</string>
     <string name="update_failed">Không cập nhật được. Hãy thử lại</string>
 
+    <!-- Quick setup -->
+    <string name="setup_title">Thiết lập nhanh</string>
+    <string name="setup_done">Vào trang chính</string>
+    <string name="setup_row_done">Xong</string>
+    <string name="setup_row_opened">Đã mở</string>
+    <string name="setup_row_todo">Chạm để mở</string>
+
     <!-- Help page -->
     <string name="help_title">Vẫn mất thông báo?</string>
     <string name="help_play_store">Đặt pin CH Play: Không hạn chế</string>
