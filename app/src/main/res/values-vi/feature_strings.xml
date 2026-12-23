@@ -21,15 +21,4 @@
     <string name="theme_dark">Tối</string>
     <string name="glass_material">Kính mờ</string>
     <string name="glass_material_unavailable">Máy không hỗ trợ</string>
-
-    <!-- Gmail check. -->
-    <string name="gmail_title">Gmail</string>
-    <string name="gmail_missing">Không tìm thấy Gmail</string>
-    <string name="gmail_auto_sync">Tự động đồng bộ</string>
-    <string name="gmail_battery">Pin không hạn chế</string>
-    <string name="gmail_backup_sync">Đồng bộ dự phòng</string>
-    <string name="gmail_notifications">Âm thanh và rung của Gmail</string>
-    <string name="gmail_sync_now">Đồng bộ thử</string>
-    <string name="gmail_sync_requested">Đã yêu cầu Gmail đồng bộ</string>
-    <string name="gmail_sync_unsupported">Phiên bản Gmail này không hỗ trợ đồng bộ dự phòng</string>
 </resources>

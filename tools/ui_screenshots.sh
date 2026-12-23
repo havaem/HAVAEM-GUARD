@@ -134,7 +134,7 @@ adb logcat -c || true
 adb shell cmd uimode night no
 
 # Opens each page from Home (rows are found by their English or Vietnamese title), then goes back.
-PAGES='persistent notification|thông báo thường trực;gmail;apps with push notifications|ứng dụng nhận thông báo;appearance and language|giao diện và ngôn ngữ;details and tools|chi tiết và công cụ'
+PAGES='persistent notification|thông báo thường trực;apps with push notifications|ứng dụng nhận thông báo;still missing notifications\?|vẫn mất thông báo\?;appearance and language|giao diện và ngôn ngữ;details and tools|chi tiết và công cụ'
 shoot_pages() {
   local prefix=$1 n=1 title
   shot "$prefix-home"

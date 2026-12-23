@@ -32,7 +32,6 @@ public class GuardService extends Service {
     private static final String ACTION_RECONNECT = "com.havaem.guard.RECONNECT";
     private static final long UNLOCK_RECONNECT_MS = 2L * 60L * 1000L;
     private static final long NETWORK_SETTLE_MS = 20L * 1000L;
-    static final long FALLBACK_INTERVAL_MS = 30L * 60L * 1000L;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private ContentObserver observer;
     private String observedKey;
@@ -44,6 +43,7 @@ public class GuardService extends Service {
     /** null until the first onStartCommand(); then the notification mode last applied. */
     private Boolean appliedPersistentMode;
     private boolean fallbackScheduled;
+    private long fallbackIntervalMs;
     private final RepairBackoff backoff = new RepairBackoff();
     private boolean repairPending;
     private static boolean running;
@@ -53,18 +53,16 @@ public class GuardService extends Service {
     private final BroadcastReceiver unlockReceiver = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
             long now = SystemClock.elapsedRealtime();
-            if (!GmailSync.isDue(lastUnlockReconnectAt, now, UNLOCK_RECONNECT_MS)) return;
+            if (!isDue(lastUnlockReconnectAt, now, UNLOCK_RECONNECT_MS)) return;
             lastUnlockReconnectAt = now;
             if (!repair(false)) FcmReconnect.kick(context);
-            GmailSync.requestIfDue(GmailSync.UNLOCK_INTERVAL_MS);
         }
     };
 
     private final Runnable fallbackCheck = new Runnable() {
         @Override public void run() {
             if (!repair(false)) FcmReconnect.kick(GuardService.this);
-            GmailSync.requestIfDue(GmailSync.BACKGROUND_INTERVAL_MS);
-            handler.postDelayed(this, FALLBACK_INTERVAL_MS);
+            handler.postDelayed(this, fallbackIntervalMs);
         }
     };
 
@@ -95,7 +93,9 @@ public class GuardService extends Service {
         applyExecutionMode();
         SleepReceiver.update(this);
         boolean configChanged = registerObserverIfNeeded();
-        if (configChanged || !fallbackScheduled) {
+        long intervalMs = SettingsGuard.checkIntervalMs(this);
+        if (configChanged || !fallbackScheduled || intervalMs != fallbackIntervalMs) {
+            fallbackIntervalMs = intervalMs;
             handler.removeCallbacks(fallbackCheck);
             handler.post(fallbackCheck);
             fallbackScheduled = true;
@@ -105,6 +105,10 @@ public class GuardService extends Service {
             Toast.makeText(this, R.string.wake_sent, Toast.LENGTH_SHORT).show();
         }
         return START_STICKY;
+    }
+
+    static boolean isDue(long last, long now, long intervalMs) {
+        return last < 0L || now - last >= intervalMs;
     }
 
     static boolean isRunning() {

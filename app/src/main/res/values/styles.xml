@@ -94,12 +94,6 @@
     </style>
 
     <!-- Text directly on the page background, above or below a card. -->
-    <style name="PageIntro" parent="CardBody">
-        <item name="android:layout_marginTop">@dimen/card_gap</item>
-        <item name="android:paddingLeft">6dp</item>
-        <item name="android:paddingRight">6dp</item>
-    </style>
-
     <style name="FieldLabel" parent="CardBody">
         <item name="android:layout_marginTop">14dp</item>
     </style>

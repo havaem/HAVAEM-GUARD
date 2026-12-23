@@ -27,8 +27,8 @@
 
             <include android:id="@+id/pageHome" layout="@layout/page_home" />
             <include android:id="@+id/pageNotification" layout="@layout/page_notification" android:visibility="gone" />
-            <include android:id="@+id/pageGmail" layout="@layout/page_gmail" android:visibility="gone" />
             <include android:id="@+id/pageApps" layout="@layout/page_apps" android:visibility="gone" />
+            <include android:id="@+id/pageHelp" layout="@layout/page_help" android:visibility="gone" />
             <include android:id="@+id/pageAppearance" layout="@layout/page_appearance" android:visibility="gone" />
             <include android:id="@+id/pageTools" layout="@layout/page_tools" android:visibility="gone" />
         </LinearLayout>

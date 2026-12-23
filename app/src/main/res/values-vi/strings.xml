@@ -81,6 +81,12 @@
     <string name="status_off">Chưa bật bảo vệ</string>
     <string name="check_now">Kiểm tra ngay</string>
     <string name="check_done">Đã kiểm tra</string>
+    <string name="check_interval">Nhịp kiểm tra</string>
+    <string-array name="interval_entries">
+        <item>15 phút · Ổn định nhất</item>
+        <item>30 phút · Cân bằng</item>
+        <item>1 giờ · Tiết kiệm pin</item>
+    </string-array>
     <string name="steps_title">Việc cần làm thêm</string>
     <string name="step_permission">Cần quyền Sửa đổi cài đặt hệ thống</string>
     <string name="step_permission_button">Cấp quyền</string>
@@ -95,9 +101,15 @@
     <string name="step_autostart_button">Mở cài đặt Tự khởi chạy</string>
     <string name="step_notification">Thông báo đang bị chặn</string>
     <string name="step_notification_button">Mở cài đặt thông báo</string>
-    <string name="gmail_row_ok">Ổn</string>
-    <string name="gmail_row_issues">Cần sửa: %1$d</string>
-    <string name="gmail_row_missing">Không tìm thấy</string>
+
+    <!-- Help page -->
+    <string name="help_title">Vẫn mất thông báo?</string>
+    <string name="help_play_store">Đặt pin CH Play: Không hạn chế</string>
+    <string name="help_play_store_hint">Rồi khởi động lại máy</string>
+    <string name="help_sleep_mode">Tắt ngắt mạng khi ngủ</string>
+    <string name="help_sleep_mode_hint">Tìm “Chế độ ngủ” trong Cài đặt</string>
+    <string name="help_diagnostics_hint">“Failed connection” liên tục: mạng bị chặn</string>
+
     <string name="tools_title">Chi tiết và công cụ</string>
     <string name="details_title">Tất cả kiểm tra</string>
     <string name="brightness_title">Sáng hoặc tối</string>

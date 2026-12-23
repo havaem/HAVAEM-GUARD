@@ -76,9 +76,9 @@ public class GuardLogicTest {
     }
 
     @Test public void requestsAreSpacedOut() {
-        assertTrue(GmailSync.isDue(-1L, 5L, 1000L));
-        assertFalse(GmailSync.isDue(5L, 1004L, 1000L));
-        assertTrue(GmailSync.isDue(5L, 1005L, 1000L));
+        assertTrue(GuardService.isDue(-1L, 5L, 1000L));
+        assertFalse(GuardService.isDue(5L, 1004L, 1000L));
+        assertTrue(GuardService.isDue(5L, 1005L, 1000L));
     }
 
     @Test public void onlyTheMissingPackageIsAdded() {

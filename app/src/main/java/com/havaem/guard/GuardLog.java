@@ -29,7 +29,7 @@ final class GuardLog {
         SharedPreferences.Editor editor = prefs.edit()
                 .putLong(KEY_CHECK_UPTIME, uptimeNow)
                 .putLong(KEY_CHECK_AT, wallNow);
-        if (gap > 2L * GuardService.FALLBACK_INTERVAL_MS) {
+        if (gap > 2L * SettingsGuard.checkIntervalMs(context)) {
             editor.putLong(KEY_GAP_MS, gap).putLong(KEY_GAP_AT, wallNow);
         }
         editor.apply();

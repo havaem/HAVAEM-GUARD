@@ -48,11 +48,13 @@
         <View style="@style/RowDivider" />
         <Switch android:id="@+id/sleepSwitch" style="@style/SwitchRow" android:text="@string/sleep_protection" />
         <TextView style="@style/SwitchSummary" android:text="@string/sleep_protection_summary" />
+        <View style="@style/RowDivider" />
+        <include android:id="@+id/intervalRow" layout="@layout/menu_row" />
     </LinearLayout>
     <LinearLayout style="@style/Card" android:padding="6dp">
         <include android:id="@+id/rowNotification" layout="@layout/menu_row" />
-        <include android:id="@+id/rowGmail" layout="@layout/menu_row" />
         <include android:id="@+id/rowApps" layout="@layout/menu_row" />
+        <include android:id="@+id/rowHelp" layout="@layout/menu_row" />
         <include android:id="@+id/rowAppearance" layout="@layout/menu_row" />
         <include android:id="@+id/rowTools" layout="@layout/menu_row" />
     </LinearLayout>

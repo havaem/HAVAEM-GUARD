@@ -79,10 +79,6 @@ public final class HyperOsSettings {
         return launch(context, intent) || openAppPermissionEditor(context, packageName);
     }
 
-    public static boolean openSyncSettings(Context context) {
-        return launch(context, new Intent(Settings.ACTION_SYNC_SETTINGS));
-    }
-
     private static boolean launch(Context context, Intent intent) {
         try {
             if (intent.resolveActivity(context.getPackageManager()) == null) return false;

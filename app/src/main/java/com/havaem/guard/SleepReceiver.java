@@ -13,16 +13,12 @@ import android.os.SystemClock;
  * HyperOS 4 can postpone Google Play services' own reconnect alarms.
  */
 public class SleepReceiver extends BroadcastReceiver {
-    // Four short wake-ups an hour; Gmail syncs on every second one at most.
-    private static final long INTERVAL_MS = 15L * 60L * 1000L;
-
     @Override public void onReceive(Context context, Intent intent) {
         if (!isActive(context)) return;
         update(context);
         if (!GuardService.isRunning()) GuardService.start(context);
         GuardLog.recordCheck(context);
         SettingsGuard.repair(context);
-        GmailSync.requestIfDue(GmailSync.BACKGROUND_INTERVAL_MS);
         // The alarm keeps the CPU awake until finish(), so the delayed part is sent too.
         PendingResult pending = goAsync();
         FcmReconnect.kick(context, pending::finish);
@@ -39,7 +35,7 @@ public class SleepReceiver extends BroadcastReceiver {
             alarms.cancel(operation);
             return;
         }
-        long at = SystemClock.elapsedRealtime() + INTERVAL_MS;
+        long at = SystemClock.elapsedRealtime() + SettingsGuard.checkIntervalMs(context);
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
             alarms.setExact(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, operation);
             return;

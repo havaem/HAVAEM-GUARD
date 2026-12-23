@@ -21,15 +21,4 @@
     <string name="theme_dark">Dark</string>
     <string name="glass_material">Frosted glass</string>
     <string name="glass_material_unavailable">Not supported on this device</string>
-
-    <!-- Gmail check. -->
-    <string name="gmail_title">Gmail</string>
-    <string name="gmail_missing">Gmail not found</string>
-    <string name="gmail_auto_sync">Auto-sync</string>
-    <string name="gmail_battery">No battery restrictions</string>
-    <string name="gmail_backup_sync">Backup sync</string>
-    <string name="gmail_notifications">Gmail sound and vibration</string>
-    <string name="gmail_sync_now">Test sync</string>
-    <string name="gmail_sync_requested">Gmail sync requested</string>
-    <string name="gmail_sync_unsupported">This Gmail version does not support backup sync</string>
 </resources>

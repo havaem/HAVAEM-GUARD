@@ -4,7 +4,7 @@
 
 # HAVAEMGuard
 
-**Giữ thông báo đẩy (FCM) và Gmail hoạt động trên HyperOS 3 / 4 ROM Trung Quốc, kể cả khi máy ngủ.**
+**Giữ thông báo đẩy (FCM) hoạt động trên HyperOS 3 / 4 ROM Trung Quốc, kể cả khi máy ngủ.**
 
 Dành cho Xiaomi, Redmi và POCO. Không cần root, Shizuku hay ADB.
 
@@ -19,15 +19,14 @@ Dành cho Xiaomi, Redmi và POCO. Không cần root, Shizuku hay ADB.
 
 - **Chống đóng băng:** giữ Google Play services trong các danh sách miễn hạn chế của HyperOS và thêm lại khi bị xóa.
 - **Bảo vệ khi ngủ:** duy trì cả trong khung 23:00–07:59, khi HyperOS 4 siết chặt hơn.
-- **Tự kết nối lại FCM:** khoảng 15 phút một lần khi ngủ, khi mở khóa và sau khi đổi mạng.
-- **Gmail dự phòng:** định kỳ yêu cầu Gmail đồng bộ và chỉ ra cài đặt còn thiếu.
+- **Tự kết nối lại FCM:** mỗi 15 phút, 30 phút (mặc định) hoặc 1 giờ tùy chọn, khi mở khóa và sau khi đổi mạng.
 
 ## Cài đặt
 
 1. Tải và cài APK từ [Releases](https://github.com/havaem/HAVAEM-GUARD/releases/latest).
 2. Mở ứng dụng, cấp quyền **Sửa đổi cài đặt hệ thống**, rồi nhấn **Bật bảo vệ**.
 3. Bật **Tự khởi chạy** và đặt pin **Không hạn chế** cho HAVAEMGuard và từng ứng dụng cần nhận thông báo.
-4. Nếu dùng Gmail, mở mục **Gmail** và sửa các mục màu đỏ.
+4. Nếu vẫn mất thông báo, làm theo mục **Vẫn mất thông báo?** trong ứng dụng.
 
 Nếu máy báo ứng dụng dành cho Android quá cũ, cài từ máy tính:
 
@@ -41,7 +40,7 @@ adb install --bypass-low-target-sdk-block HAVAEMGuard.apk
 ## Giới hạn
 
 - Không đọc được trạng thái kết nối FCM. Xem bằng **Chi tiết và công cụ → Mở chẩn đoán FCM**.
-- Khi máy ngủ sâu, việc kết nối lại và đồng bộ Gmail có thể đến muộn.
+- Khi máy ngủ sâu, việc kết nối lại có thể đến muộn.
 - **Chế độ ngủ** của HyperOS có thể tắt mạng hoàn toàn. Hãy tắt chế độ này nếu cần thông báo ban đêm.
 - Không hỗ trợ Không gian thứ hai và ứng dụng nhân bản.
 - Dựa trên cơ chế Xiaomi không công bố, nên có thể ngừng hoạt động sau bản cập nhật HyperOS.

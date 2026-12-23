@@ -29,6 +29,20 @@ public final class SettingsGuard {
                 .getBoolean(PREF_ENABLED, false);
     }
 
+    /** How often the lists and FCM are checked, awake or asleep. */
+    static int checkMinutes(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("check_minutes", 30);
+    }
+
+    static void setCheckMinutes(Context context, int minutes) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putInt("check_minutes", minutes).apply();
+    }
+
+    static long checkIntervalMs(Context context) {
+        return checkMinutes(context) * 60_000L;
+    }
+
     public static boolean usePersistentNotification(Context context) {
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .getBoolean(PREF_PERSISTENT_NOTIFICATION, true);

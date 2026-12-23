@@ -81,6 +81,12 @@
     <string name="status_off">Protection is off</string>
     <string name="check_now">Check now</string>
     <string name="check_done">Checked</string>
+    <string name="check_interval">Check every</string>
+    <string-array name="interval_entries">
+        <item>15 minutes · Most reliable</item>
+        <item>30 minutes · Balanced</item>
+        <item>1 hour · Saves battery</item>
+    </string-array>
     <string name="steps_title">Also to do</string>
     <string name="step_permission">Modify system settings permission needed</string>
     <string name="step_permission_button">Allow</string>
@@ -95,9 +101,15 @@
     <string name="step_autostart_button">Open Autostart settings</string>
     <string name="step_notification">Notification is blocked</string>
     <string name="step_notification_button">Open notification settings</string>
-    <string name="gmail_row_ok">Ready</string>
-    <string name="gmail_row_issues">To fix: %1$d</string>
-    <string name="gmail_row_missing">Not found</string>
+
+    <!-- Help page -->
+    <string name="help_title">Still missing notifications?</string>
+    <string name="help_play_store">Play Store battery: No restrictions</string>
+    <string name="help_play_store_hint">Then restart the phone</string>
+    <string name="help_sleep_mode">Keep the network on during sleep</string>
+    <string name="help_sleep_mode_hint">Search for “Sleep mode” in Settings</string>
+    <string name="help_diagnostics_hint">Repeated “Failed connection”: network blocked</string>
+
     <string name="tools_title">Details and tools</string>
     <string name="details_title">All checks</string>
     <string name="brightness_title">Light or dark</string>

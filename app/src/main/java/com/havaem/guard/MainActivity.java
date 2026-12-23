@@ -58,24 +58,27 @@ public class MainActivity extends Activity {
     private static final String STATE_ENABLE_PENDING = "enable_pending";
     private static final String KEY_AUTOSTART_SEEN = "autostart_seen";
 
+    /** Same order as R.array.interval_entries. */
+    private static final int[] CHECK_MINUTES = {15, 30, 60};
+
     /** Pages share one scroll view; only one is visible. The first is Home. */
     private static final int[] PAGES = {
-            R.id.pageHome, R.id.pageNotification, R.id.pageGmail,
-            R.id.pageApps, R.id.pageAppearance, R.id.pageTools
+            R.id.pageHome, R.id.pageNotification, R.id.pageApps,
+            R.id.pageHelp, R.id.pageAppearance, R.id.pageTools
     };
     private static final int[] PAGE_TITLES = {
-            R.string.app_name, R.string.persistent_notification, R.string.gmail_title,
-            R.string.fcm_apps_title, R.string.appearance_title, R.string.tools_title
+            R.string.app_name, R.string.persistent_notification, R.string.fcm_apps_title,
+            R.string.help_title, R.string.appearance_title, R.string.tools_title
     };
     private static final int[] PAGE_ROWS = {
-            0, R.id.rowNotification, R.id.rowGmail, R.id.rowApps, R.id.rowAppearance, R.id.rowTools
+            0, R.id.rowNotification, R.id.rowApps, R.id.rowHelp, R.id.rowAppearance, R.id.rowTools
     };
     private static final int[] PAGE_ICONS = {
-            0, R.drawable.ic_stat_bell, R.drawable.ic_mail, R.drawable.ic_apps,
-            R.drawable.ic_palette, R.drawable.ic_tools
+            0, R.drawable.ic_stat_bell, R.drawable.ic_apps,
+            R.drawable.ic_help, R.drawable.ic_palette, R.drawable.ic_tools
     };
     private static final int PAGE_HOME = 0;
-    private static final int PAGE_APPS = 3;
+    private static final int PAGE_APPS = 2;
 
     private EditText keyEdit;
     private EditText itemEdit;
@@ -93,7 +96,6 @@ public class MainActivity extends Activity {
     private View themeButton;
     private ThemePanel themePanel;
     private FcmAppsPanel fcmAppsPanel;
-    private GmailPanel gmailPanel;
     private NotificationPanel notificationPanel;
     private TextView guardActivityText;
     private Switch protectionSwitch;
@@ -153,6 +155,7 @@ public class MainActivity extends Activity {
         bindViews();
         loadConfigIntoFields();
         setupLanguagePicker();
+        setupIntervalPicker();
         setupThemePicker();
         ((TextView) findViewById(R.id.pageTitle)).setTypeface(Fonts.title());
         statusHeadline.setTypeface(Fonts.title());
@@ -247,7 +250,6 @@ public class MainActivity extends Activity {
         languageButton = findViewById(R.id.languageButton);
         themeButton = findViewById(R.id.themeButton);
         fcmAppsPanel = new FcmAppsPanel(this);
-        gmailPanel = new GmailPanel(this);
         notificationPanel = new NotificationPanel(this);
         guardActivityText = findViewById(R.id.guardActivityText);
         protectionSwitch = findViewById(R.id.protectionSwitch);
@@ -321,6 +323,30 @@ public class MainActivity extends Activity {
                 .setNegativeButton(android.R.string.cancel, null)
                 .create();
         dialog.show();
+    }
+
+    private void setupIntervalPicker() {
+        View row = findViewById(R.id.intervalRow);
+        row.findViewById(R.id.rowIcon).setVisibility(View.GONE);
+        row.setPadding(0, row.getPaddingTop(), 0, row.getPaddingBottom());
+        String[] names = getResources().getStringArray(R.array.interval_entries);
+        int selected = 1;
+        for (int i = 0; i < CHECK_MINUTES.length; i++) {
+            if (CHECK_MINUTES[i] == SettingsGuard.checkMinutes(this)) selected = i;
+        }
+        int checked = selected;
+        bindMenuRow(row, 0, R.string.check_interval, names[checked]);
+        row.setOnClickListener(v -> new AlertDialog.Builder(this)
+                .setTitle(R.string.check_interval)
+                .setSingleChoiceItems(names, checked, (d, which) -> {
+                    d.dismiss();
+                    if (which == checked) return;
+                    SettingsGuard.setCheckMinutes(this, CHECK_MINUTES[which]);
+                    if (SettingsGuard.isProtectionEnabled(this)) startProtectionService();
+                    setupIntervalPicker();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show());
     }
 
     private void setupThemePicker() {
@@ -415,6 +441,13 @@ public class MainActivity extends Activity {
         ((ImageView) row.findViewById(R.id.rowIcon)).setImageResource(iconRes);
         ((TextView) row.findViewById(R.id.rowTitle)).setText(titleRes);
         setSubtitle(row, subtitle);
+    }
+
+    private void bindHelpRow(int rowId, int titleRes, int hintRes, Runnable action) {
+        View row = findViewById(rowId);
+        row.findViewById(R.id.rowIcon).setVisibility(View.GONE);
+        bindMenuRow(row, 0, titleRes, getString(hintRes));
+        row.setOnClickListener(v -> action.run());
     }
 
     private void setRowSubtitle(int rowId, String text) {
@@ -574,6 +607,16 @@ public class MainActivity extends Activity {
         });
 
         findViewById(R.id.diagBtn).setOnClickListener(v -> openFcmDiagnostics());
+        // "No restrictions" on the Play Store is HyperOS's switch for its Play services firewall.
+        bindHelpRow(R.id.helpPlayStore, R.string.help_play_store, R.string.help_play_store_hint, () -> {
+            if (!HyperOsSettings.openBatterySettings(this, "com.android.vending", "Google Play Store")) {
+                toast(getString(R.string.app_settings_unavailable));
+            }
+        });
+        bindHelpRow(R.id.helpSleepMode, R.string.help_sleep_mode, R.string.help_sleep_mode_hint,
+                () -> startActivity(new Intent(Settings.ACTION_SETTINGS)));
+        bindHelpRow(R.id.helpDiagnostics, R.string.open_fcm_diag, R.string.help_diagnostics_hint,
+                this::openFcmDiagnostics);
         findViewById(R.id.openAutostartBtn).setOnClickListener(v -> {
             if (!HyperOsSettings.openAutoStartManager(this)) {
                 toast(getString(R.string.autostart_manager_unavailable));
@@ -756,10 +799,6 @@ public class MainActivity extends Activity {
             bindStatusRow(statusTiles[i], item.labelRes, item.valueRes, item.tone, item.action);
         }
         currentValueText.setText(buildWhitelistValue(current));
-        int gmailIssues = gmailPanel.refresh(current);
-        setRowSubtitle(R.id.rowGmail, gmailIssues < 0 ? getString(R.string.gmail_row_missing)
-                : gmailIssues == 0 ? getString(R.string.gmail_row_ok)
-                : getString(R.string.gmail_row_issues, gmailIssues));
         setRowSubtitle(R.id.rowNotification,
                 getString(notification ? R.string.status_value_enabled : R.string.status_value_disabled));
         notificationPanel.refresh();
