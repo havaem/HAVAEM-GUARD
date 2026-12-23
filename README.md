@@ -110,7 +110,8 @@ Phát triển trên nhánh `dev`. GitHub Actions tự build, ký và phát hành
 | Merge `dev` vào `main` | Gắn tag `v1.0.N` và phát hành bản ổn định |
 
 ```sh
-git tag nightly-1 && git push origin nightly-1
+# Cài lệnh tắt một lần, sau đó gõ "git nightly" để ra bản nightly từ dev
+git config alias.nightly '!t=nightly-$(date +%Y%m%d-%H%M) && git tag "$t" dev && git push origin dev "$t"'
 ```
 
 Chỉ sửa file `.md` hoặc `docs/` thì không build.
