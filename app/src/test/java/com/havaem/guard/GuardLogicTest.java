@@ -75,6 +75,14 @@ public class GuardLogicTest {
         assertEquals("a.b", SleepGuard.touched("a.b_"));
     }
 
+    @Test public void onlyReleaseTagsAreUpdates() {
+        assertEquals(12, Updater.buildNumber("v1.0.12"));
+        assertEquals(-1, Updater.buildNumber(null));
+        assertEquals(-1, Updater.buildNumber("releases"));
+        assertEquals(-1, Updater.buildNumber("v1.0.12/../x"));
+        assertEquals(-1, Updater.buildNumber("v1.0.99999999999"));
+    }
+
     @Test public void requestsAreSpacedOut() {
         assertTrue(GuardService.isDue(-1L, 5L, 1000L));
         assertFalse(GuardService.isDue(5L, 1004L, 1000L));

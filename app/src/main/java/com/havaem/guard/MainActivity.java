@@ -97,6 +97,7 @@ public class MainActivity extends Activity {
     private ThemePanel themePanel;
     private FcmAppsPanel fcmAppsPanel;
     private NotificationPanel notificationPanel;
+    private UpdatePanel updatePanel;
     private TextView guardActivityText;
     private Switch protectionSwitch;
     private Switch notificationSwitch;
@@ -209,6 +210,7 @@ public class MainActivity extends Activity {
         if (SettingsGuard.isProtectionEnabled(this)) startProtectionService();
         refreshStatus(null);
         fcmAppsPanel.recheckAutostart();
+        updatePanel.onResume();
         // Battery saver may have been toggled while we were away; apply after attach so
         // the vendor blur is set on views that already have a render node.
         headerBackdrop.post(this::updateGlassMaterial);
@@ -251,6 +253,7 @@ public class MainActivity extends Activity {
         themeButton = findViewById(R.id.themeButton);
         fcmAppsPanel = new FcmAppsPanel(this);
         notificationPanel = new NotificationPanel(this);
+        updatePanel = new UpdatePanel(this);
         guardActivityText = findViewById(R.id.guardActivityText);
         protectionSwitch = findViewById(R.id.protectionSwitch);
         notificationSwitch = findViewById(R.id.notificationSwitch);
@@ -395,6 +398,7 @@ public class MainActivity extends Activity {
             bindMenuRow(findViewById(PAGE_ROWS[i]), PAGE_ICONS[i], PAGE_TITLES[i], "");
             findViewById(PAGE_ROWS[i]).setOnClickListener(v -> showPage(target, true));
         }
+        bindMenuRow(findViewById(R.id.rowUpdate), R.drawable.ic_update, R.string.update_title, "");
         int accent = AppColors.get(this, R.attr.pal_blue);
         ((ImageView) findViewById(R.id.rowNotification).findViewById(R.id.rowIcon))
                 .setImageTintList(ColorStateList.valueOf(accent));
@@ -721,7 +725,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void refreshStatus(String firstLine) {
+    void refreshStatus(String firstLine) {
         boolean canWrite = Settings.System.canWrite(this);
         boolean enabled = SettingsGuard.isProtectionEnabled(this);
         boolean notification = SettingsGuard.usePersistentNotification(this);
@@ -802,6 +806,7 @@ public class MainActivity extends Activity {
         setRowSubtitle(R.id.rowNotification,
                 getString(notification ? R.string.status_value_enabled : R.string.status_value_disabled));
         notificationPanel.refresh();
+        updatePanel.refresh();
     }
 
     /** One thing the user still has to do, in the order it should be done. */
@@ -864,6 +869,7 @@ public class MainActivity extends Activity {
                 openOwnAutostartSettings();
             }));
         }
+        if (Updater.newVersion(this) != null) later.add(new Step(R.string.step_update, 0, updatePanel::start));
         LinearLayout list = findViewById(R.id.stepsList);
         list.removeAllViews();
         findViewById(R.id.stepsCard).setVisibility(later.isEmpty() ? View.GONE : View.VISIBLE);

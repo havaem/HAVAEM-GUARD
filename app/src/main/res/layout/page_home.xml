@@ -57,6 +57,7 @@
         <include android:id="@+id/rowHelp" layout="@layout/menu_row" />
         <include android:id="@+id/rowAppearance" layout="@layout/menu_row" />
         <include android:id="@+id/rowTools" layout="@layout/menu_row" />
+        <include android:id="@+id/rowUpdate" layout="@layout/menu_row" />
     </LinearLayout>
 
 </LinearLayout>

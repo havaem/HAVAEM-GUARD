@@ -102,6 +102,17 @@
     <string name="step_notification">Thông báo đang bị chặn</string>
     <string name="step_notification_button">Mở cài đặt thông báo</string>
 
+    <string name="step_update">Cập nhật ứng dụng</string>
+
+    <!-- Updates -->
+    <string name="update_title">Cập nhật</string>
+    <string name="update_current">Phiên bản %1$s</string>
+    <string name="update_available">Có bản %1$s</string>
+    <string name="update_checking">Đang kiểm tra…</string>
+    <string name="update_downloading">Đang tải…</string>
+    <string name="update_none">Đang dùng bản mới nhất</string>
+    <string name="update_failed">Không cập nhật được. Hãy thử lại</string>
+
     <!-- Help page -->
     <string name="help_title">Vẫn mất thông báo?</string>
     <string name="help_play_store">Đặt pin CH Play: Không hạn chế</string>

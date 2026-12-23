@@ -1,47 +1,81 @@
 <div align="center">
 
-<img src="docs/icon.svg" width="112" alt="Biểu tượng HAVAEMGuard" />
+<img src="docs/hero.png" alt="HAVAEMGuard: giữ thông báo đẩy hoạt động trên HyperOS, kể cả khi máy ngủ" />
 
-# HAVAEMGuard
+<br><br>
 
-**Giữ thông báo đẩy (FCM) hoạt động trên HyperOS 3 / 4 ROM Trung Quốc, kể cả khi máy ngủ.**
-
-Dành cho Xiaomi, Redmi và POCO. Không cần root, Shizuku hay ADB.
-
+[![Phiên bản](https://img.shields.io/github/v/release/havaem/HAVAEM-GUARD?label=phi%C3%AAn%20b%E1%BA%A3n&color=0B57D0)](https://github.com/havaem/HAVAEM-GUARD/releases/latest)
 [![Build APK](https://github.com/havaem/HAVAEM-GUARD/actions/workflows/build-apk.yml/badge.svg?branch=main)](https://github.com/havaem/HAVAEM-GUARD/actions/workflows/build-apk.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-16244A.svg)](LICENSE)
 
-[Tải APK](https://github.com/havaem/HAVAEM-GUARD/releases/latest) · [Cài đặt](#cài-đặt) · [Giới hạn](#giới-hạn) · [Build](#build)
+### [Tải APK mới nhất](https://github.com/havaem/HAVAEM-GUARD/releases/latest/download/HAVAEMGuard.apk)
+
+Dành cho Xiaomi, Redmi và POCO chạy HyperOS 3 / 4 ROM Trung Quốc.<br>
+Không cần root hay Shizuku.
 
 </div>
 
+## Vì sao cần HAVAEMGuard?
+
+Để tiết kiệm pin, HyperOS ROM Trung Quốc đóng băng Google Play services khi tắt màn hình. Thông báo đẩy (FCM) vì thế đến trễ hoặc mất hẳn. HAVAEMGuard giữ Google Play services được miễn hạn chế và chủ động nối lại FCM.
+
 ## Tính năng
 
-- **Chống đóng băng:** giữ Google Play services trong các danh sách miễn hạn chế của HyperOS và thêm lại khi bị xóa.
-- **Bảo vệ khi ngủ:** duy trì cả trong khung 23:00–07:59, khi HyperOS 4 siết chặt hơn.
-- **Tự kết nối lại FCM:** mỗi 15 phút, 30 phút (mặc định) hoặc 1 giờ tùy chọn, khi mở khóa và sau khi đổi mạng.
+| | |
+|---|---|
+| **Chống đóng băng** | Giữ Google Play services trong danh sách miễn hạn chế, tự thêm lại khi HyperOS xóa. |
+| **Bảo vệ khi ngủ** | Vẫn hoạt động từ 23:00 đến 07:59, khi HyperOS 4 siết chặt hơn. |
+| **Tự nối lại FCM** | Theo nhịp bạn chọn, khi mở khóa và sau khi đổi mạng. |
+| **Thông báo tùy biến** | Đổi tiêu đề, nội dung, biểu tượng; thêm giờ kiểm tra và nút kết nối lại. |
+| **Cập nhật trong app** | Tự kiểm tra bản mới khi mở app, tải từ GitHub Releases và cài sau khi bạn xác nhận. |
+| **Hướng dẫn xử lý** | Mục **Vẫn mất thông báo?** mở đúng cài đặt cần sửa. |
+
+## Màn hình
+
+<table>
+<tr>
+<td align="center" width="33%"><img src="docs/screen-home.png" alt="Trang chính báo Đang bảo vệ" /></td>
+<td align="center" width="33%"><img src="docs/screen-interval.png" alt="Chọn nhịp kiểm tra 15 phút, 30 phút hoặc 1 giờ" /></td>
+<td align="center" width="33%"><img src="docs/screen-notif.png" alt="Trang tùy chỉnh thông báo thường trực" /></td>
+</tr>
+<tr>
+<td align="center"><b>Trạng thái trong một cái nhìn</b></td>
+<td align="center"><b>Chọn nhịp hợp với pin</b></td>
+<td align="center"><b>Thông báo theo ý bạn</b></td>
+</tr>
+</table>
+
+### 9 chủ đề màu, sáng và tối
+
+<img src="docs/themes.png" alt="Năm trong số chín chủ đề màu của HAVAEMGuard" />
 
 ## Cài đặt
 
-1. Tải và cài APK từ [Releases](https://github.com/havaem/HAVAEM-GUARD/releases/latest).
-2. Mở ứng dụng, cấp quyền **Sửa đổi cài đặt hệ thống**, rồi nhấn **Bật bảo vệ**.
-3. Bật **Tự khởi chạy** và đặt pin **Không hạn chế** cho HAVAEMGuard và từng ứng dụng cần nhận thông báo.
-4. Nếu vẫn mất thông báo, làm theo mục **Vẫn mất thông báo?** trong ứng dụng.
+1. Tải và cài [HAVAEMGuard.apk](https://github.com/havaem/HAVAEM-GUARD/releases/latest/download/HAVAEMGuard.apk).
+2. Mở ứng dụng, nhấn **Bật bảo vệ** và cấp quyền **Sửa đổi cài đặt hệ thống**.
+3. Bật **Tự khởi chạy** và đặt pin **Không hạn chế** cho HAVAEMGuard và các ứng dụng cần nhận thông báo.
 
-Nếu máy báo ứng dụng dành cho Android quá cũ, cài từ máy tính:
+<details>
+<summary>Máy báo ứng dụng dành cho Android quá cũ?</summary>
+
+<br>
+
+Cài từ máy tính bằng ADB:
 
 ```sh
 adb install --bypass-low-target-sdk-block HAVAEMGuard.apk
 ```
+
+</details>
 
 > [!IMPORTANT]
 > Trước khi gỡ ứng dụng, hãy tắt **Bảo vệ khi ngủ** để xóa các mục đã thêm vào hệ thống.
 
 ## Giới hạn
 
-- Không đọc được trạng thái kết nối FCM. Xem bằng **Chi tiết và công cụ → Mở chẩn đoán FCM**.
-- Khi máy ngủ sâu, việc kết nối lại có thể đến muộn.
-- **Chế độ ngủ** của HyperOS có thể tắt mạng hoàn toàn. Hãy tắt chế độ này nếu cần thông báo ban đêm.
+- Không đọc được trạng thái kết nối FCM. Xem bằng **Vẫn mất thông báo? → Mở chẩn đoán FCM**.
+- Không sửa được khi HyperOS chặn mạng của Google Play services hoặc **Chế độ ngủ** tắt mạng. Hãy làm theo mục **Vẫn mất thông báo?**.
+- Nếu máy từ chối cài bản cập nhật vì "không tương thích", hãy cài bằng ADB như ở trên.
 - Không hỗ trợ Không gian thứ hai và ứng dụng nhân bản.
 - Dựa trên cơ chế Xiaomi không công bố, nên có thể ngừng hoạt động sau bản cập nhật HyperOS.
 
@@ -67,17 +101,17 @@ Yêu cầu JDK 17 và Android SDK 35.
 | `HAVAEMGUARD_KEY_ALIAS` | `SIGNING_KEY_ALIAS` |
 | `HAVAEMGUARD_KEY_PASSWORD` | `SIGNING_KEY_PASSWORD` (bỏ trống nếu trùng mật khẩu keystore) |
 
-Mỗi lần push lên `main`, trừ khi chỉ sửa file `.md`, GitHub Actions tự đăng bản mới lên Releases.
+Mỗi lần push lên `main`, trừ khi chỉ sửa file `.md` hoặc `docs/`, GitHub Actions tự đăng bản mới lên Releases.
 
 </details>
 
 > [!WARNING]
 > Không nâng `targetSdk 22`. Android chỉ cho ứng dụng nhắm tới SDK 22 trở xuống ghi vào các danh sách riêng của Xiaomi.
 
-## Tham khảo
+## Ghi nhận
 
-Cơ chế của HyperOS được cộng đồng điều tra tại [hyperos-fcm-fix](https://github.com/dingwen07/hyperos-fcm-fix/blob/main/docs/xiaomi-hyperos4-nighttime-fcm-investigation.md), [Suzumori](https://github.com/27161433/Suzumori) và [hyperos-cn-notification-fix](https://github.com/Le0n1Dos/hyperos-cn-notification-fix/blob/main/docs/RESEARCH.md).
+Cơ chế của HyperOS được cộng đồng điều tra tại [hyperos-fcm-fix](https://github.com/dingwen07/hyperos-fcm-fix), [Suzumori](https://github.com/27161433/Suzumori) và [hyperos-cn-notification-fix](https://github.com/Le0n1Dos/hyperos-cn-notification-fix).
 
-## Giấy phép
+Phát hành theo giấy phép [MIT](LICENSE).
 
-[MIT](LICENSE)
+<sub>Mã nguồn được phát triển từ [ReedGAOOO/FCMGuard-HyperOS](https://github.com/ReedGAOOO/FCMGuard-HyperOS).</sub>

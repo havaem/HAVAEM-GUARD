@@ -102,6 +102,17 @@
     <string name="step_notification">Notification is blocked</string>
     <string name="step_notification_button">Open notification settings</string>
 
+    <string name="step_update">Update the app</string>
+
+    <!-- Updates -->
+    <string name="update_title">Update</string>
+    <string name="update_current">Version %1$s</string>
+    <string name="update_available">%1$s is available</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_downloading">Downloading…</string>
+    <string name="update_none">You have the latest version</string>
+    <string name="update_failed">Could not update. Try again</string>
+
     <!-- Help page -->
     <string name="help_title">Still missing notifications?</string>
     <string name="help_play_store">Play Store battery: No restrictions</string>
