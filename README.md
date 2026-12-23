@@ -8,7 +8,7 @@
 [![Build APK](https://github.com/havaem/HAVAEM-GUARD/actions/workflows/build-apk.yml/badge.svg?branch=main)](https://github.com/havaem/HAVAEM-GUARD/actions/workflows/build-apk.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-16244A.svg)](LICENSE)
 
-### [Tải APK mới nhất](https://github.com/havaem/HAVAEM-GUARD/releases/latest/download/HAVAEMGuard.apk)
+### [Tải APK mới nhất](https://github.com/havaem/HAVAEM-GUARD/releases/latest)
 
 Dành cho Xiaomi, Redmi và POCO chạy HyperOS 3 / 4 ROM Trung Quốc.<br>
 Không cần root hay Shizuku.
@@ -27,7 +27,7 @@ Không cần root hay Shizuku.
 | **Bảo vệ khi ngủ** | Vẫn hoạt động từ 23:00 đến 07:59, khi HyperOS 4 siết chặt hơn. |
 | **Tự nối lại FCM** | Theo nhịp bạn chọn, khi mở khóa và sau khi đổi mạng. |
 | **Thông báo tùy biến** | Đổi tiêu đề, nội dung, biểu tượng; thêm giờ kiểm tra và nút kết nối lại. |
-| **Cập nhật trong app** | Tự kiểm tra bản mới khi mở app, tải từ GitHub Releases và cài sau khi bạn xác nhận. |
+| **Cập nhật trong app** | Tự kiểm tra bản mới khi mở app, tải từ GitHub Releases và cài sau khi bạn xác nhận. Có kênh nightly cho ai muốn thử sớm. |
 | **Hướng dẫn xử lý** | Mục **Vẫn mất thông báo?** mở đúng cài đặt cần sửa. |
 
 ## Màn hình
@@ -51,7 +51,7 @@ Không cần root hay Shizuku.
 
 ## Cài đặt
 
-1. Tải và cài [HAVAEMGuard.apk](https://github.com/havaem/HAVAEM-GUARD/releases/latest/download/HAVAEMGuard.apk).
+1. Tải và cài APK từ [bản mới nhất](https://github.com/havaem/HAVAEM-GUARD/releases/latest).
 2. Mở ứng dụng, nhấn **Bật bảo vệ** và cấp quyền **Sửa đổi cài đặt hệ thống**.
 3. Bật **Tự khởi chạy** và đặt pin **Không hạn chế** cho HAVAEMGuard và các ứng dụng cần nhận thông báo.
 
@@ -63,7 +63,7 @@ Không cần root hay Shizuku.
 Cài từ máy tính bằng ADB:
 
 ```sh
-adb install --bypass-low-target-sdk-block HAVAEMGuard.apk
+adb install --bypass-low-target-sdk-block HAVAEMGuard-v1.0.N.apk
 ```
 
 </details>
@@ -101,7 +101,19 @@ Yêu cầu JDK 17 và Android SDK 35.
 | `HAVAEMGUARD_KEY_ALIAS` | `SIGNING_KEY_ALIAS` |
 | `HAVAEMGUARD_KEY_PASSWORD` | `SIGNING_KEY_PASSWORD` (bỏ trống nếu trùng mật khẩu keystore) |
 
-Mỗi lần push lên `main`, trừ khi chỉ sửa file `.md` hoặc `docs/`, GitHub Actions tự đăng bản mới lên Releases.
+Phát triển trên nhánh `dev`. GitHub Actions tự build, ký và phát hành:
+
+| Thao tác | Kết quả |
+|---|---|
+| Push lên `dev` | Build và chạy test, không phát hành |
+| Push tag `nightly-*` | Bản nightly (pre-release) |
+| Merge `dev` vào `main` | Gắn tag `v1.0.N` và phát hành bản ổn định |
+
+```sh
+git tag nightly-1 && git push origin nightly-1
+```
+
+Chỉ sửa file `.md` hoặc `docs/` thì không build.
 
 </details>
 

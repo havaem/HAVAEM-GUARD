@@ -23,6 +23,10 @@
         <Button android:id="@+id/diagBtn" style="@style/SecondaryButton" android:text="@string/open_fcm_diag" />
     </LinearLayout>
     <LinearLayout style="@style/Card">
+        <Switch android:id="@+id/nightlySwitch" style="@style/SwitchRow" android:text="@string/update_nightly" />
+        <TextView style="@style/SwitchSummary" android:text="@string/update_nightly_summary" />
+    </LinearLayout>
+    <LinearLayout style="@style/Card">
         <TextView style="@style/CardTitle" android:text="@string/current_value_title" />
         <TextView android:id="@+id/currentValueText" style="@style/CardBody" android:textIsSelectable="true" />
     </LinearLayout>

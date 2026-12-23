@@ -1,15 +1,15 @@
 name: Build APK
 
+# dev:       every push is built and tested, nothing is published.
+# nightly-*: pushing such a tag (on dev) publishes a pre-release.
+# main:      merging dev tags v1.0.<run number> and publishes the stable release.
 on:
   push:
-    branches: [ main, 'feature/**' ]
-    paths-ignore: [ '**.md', 'docs/**' ]
+    branches: [ main, dev ]
+    tags: [ 'nightly-*' ]
+    paths-ignore: [ '**.md', 'docs/**' ] # Not applied to tags.
   workflow_dispatch:
     inputs:
-      publish_prerelease:
-        description: 'Publish this build as a GitHub pre-release (never becomes Latest)'
-        type: boolean
-        default: false
       ui_screenshots:
         description: 'Also capture UI screenshots on an Android emulator'
         type: boolean
@@ -25,6 +25,8 @@ jobs:
       HAS_SIGNING_SECRET: ${{ secrets.SIGNING_KEYSTORE_BASE64 != '' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Release notes list the commits since the previous tag.
 
       - name: Check responsive layout profiles
         run: python3 tools/check_layout_profiles.py
@@ -110,97 +112,52 @@ jobs:
       - name: Build release APK
         run: sh ./gradlew :app:assembleRelease --stacktrace
 
-      - name: Read version and prepare release APKs
+      - name: Verify and name the APK
         id: version
         shell: bash
         run: |
           VERSION="1.0.${GITHUB_RUN_NUMBER}" # Same as versionName in app/build.gradle.
-          TAG="v${VERSION}"
-          APK_NAME="HAVAEMGuard-${TAG}.apk"
-          LATEST_APK_NAME="HAVAEMGuard.apk"
           APK=app/build/outputs/apk/release/app-release.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
-          cp "$APK" "$APK_NAME"
-          cp "$APK" "$LATEST_APK_NAME"
+          # The app reads the build number from this name (see Updater.java).
+          cp "$APK" "HAVAEMGuard-v${VERSION}.apk"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "apk_name=$APK_NAME" >> "$GITHUB_OUTPUT"
-          echo "latest_apk_name=$LATEST_APK_NAME" >> "$GITHUB_OUTPUT"
 
       - name: Upload Actions artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HAVAEMGuard-apk
-          path: ${{ steps.version.outputs.apk_name }}
-          retention-days: 30
+          name: HAVAEMGuard-v${{ steps.version.outputs.version }}
+          path: HAVAEMGuard-v${{ steps.version.outputs.version }}.apk
 
-      # Manual test channel: publishes vX.Y.Z as a pre-release from any branch. GitHub never
-      # treats a pre-release as Latest, so releases/latest/download/... keeps serving the
-      # current stable APK. Re-running replaces the pre-release (tag moves to this commit).
-      - name: Publish APK as GitHub pre-release
-        if: github.event_name == 'workflow_dispatch' && inputs.publish_prerelease
+      # Never with the throwaway key: such an APK could not update an installed app.
+      - name: Publish GitHub Release
+        if: steps.signing.outputs.source != 'ephemeral' && (github.ref == 'refs/heads/main' || github.ref_type == 'tag')
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.version.outputs.tag }}
           VERSION: ${{ steps.version.outputs.version }}
-          APK_NAME: ${{ steps.version.outputs.apk_name }}
-          SIGNING_SOURCE: ${{ steps.signing.outputs.source }}
         shell: bash
         run: |
           set -euo pipefail
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            if [ "$(gh release view "$TAG" --json isPrerelease --jq .isPrerelease)" != "true" ]; then
-              echo "::error::$TAG is already a stable release; refusing to replace it with a pre-release."
-              exit 1
-            fi
-            gh release delete "$TAG" --cleanup-tag --yes
-          fi
-
-          if [ "$SIGNING_SOURCE" = "ephemeral" ]; then
-            SIGNING_NOTE="⚠️ Signed with a temporary CI key: uninstall the installed HAVAEMGuard before installing, and reinstall again for the final v${VERSION}."
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            TAG="$GITHUB_REF_NAME"
+            TITLE="HAVAEMGuard v${VERSION} (nightly)"
+            CHANNEL=(--prerelease --verify-tag)
+            SINCE=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)
           else
-            SIGNING_NOTE="Signed with the release key; the final v${VERSION} installs over it."
-          fi
-          NOTES="Pre-release for testing. The stable release stays on the current Latest version until this build is promoted.
-
-          ${SIGNING_NOTE}
-
-          Commit: ${GITHUB_SHA}"
-
-          gh release create "$TAG" "$APK_NAME" \
-            --target "$GITHUB_SHA" \
-            --prerelease \
-            --latest=false \
-            --title "HAVAEMGuard v${VERSION} (Pre-release)" \
-            --notes "$NOTES"
-
-      # Feature branches validate the APK; only main publishes or refreshes stable Releases.
-      - name: Publish APKs to GitHub Release
-        if: github.ref == 'refs/heads/main' && !inputs.publish_prerelease && steps.signing.outputs.source != 'ephemeral'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.version.outputs.tag }}
-          VERSION: ${{ steps.version.outputs.version }}
-          APK_NAME: ${{ steps.version.outputs.apk_name }}
-          LATEST_APK_NAME: ${{ steps.version.outputs.latest_apk_name }}
-        shell: bash
-        run: |
-          # Promotion: a pre-release of this version is replaced by the stable build so the
-          # tag points at main and the release can become Latest.
-          if gh release view "$TAG" >/dev/null 2>&1 &&
-              [ "$(gh release view "$TAG" --json isPrerelease --jq .isPrerelease)" = "true" ]; then
-            gh release delete "$TAG" --cleanup-tag --yes
+            TAG="v${VERSION}"
+            TITLE="HAVAEMGuard v${VERSION}"
+            CHANNEL=(--latest --target "$GITHUB_SHA")
+            SINCE=$(git describe --tags --abbrev=0 --match 'v*' HEAD^ 2>/dev/null || true)
           fi
 
           if gh release view "$TAG" >/dev/null 2>&1; then
             # Only happens when the same run is started again.
             echo "::notice::$TAG is already released; its APKs are left as they are."
-          else
-            gh release create "$TAG" "$APK_NAME" "$LATEST_APK_NAME" \
-              --target "$GITHUB_SHA" \
-              --title "HAVAEMGuard v${VERSION}" \
-              --notes "$(git log -1 --format=%B)"
+            exit 0
           fi
+          NOTES=$(git log --no-merges --format='- %s' "${SINCE:+$SINCE..}HEAD")
+          gh release create "$TAG" "HAVAEMGuard-v${VERSION}.apk" \
+            "${CHANNEL[@]}" --title "$TITLE" --notes "${NOTES:-$(git log -1 --format=%s)}"
 
   ui-screenshots:
     if: github.event_name == 'workflow_dispatch' && inputs.ui_screenshots

@@ -2,6 +2,7 @@ package com.havaem.guard;
 
 import android.content.Context;
 import android.view.View;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -15,12 +16,20 @@ final class UpdatePanel {
 
     private final MainActivity activity;
     private final View row;
+    private final Switch nightly;
     private boolean busy;
 
     UpdatePanel(MainActivity activity) {
         this.activity = activity;
         row = activity.findViewById(R.id.rowUpdate);
         row.setOnClickListener(v -> start());
+        nightly = activity.findViewById(R.id.nightlySwitch);
+        nightly.setChecked(Updater.isNightly(activity));
+        nightly.setOnCheckedChangeListener((v, checked) -> {
+            Updater.setNightly(activity, checked);
+            activity.refreshStatus(null);
+            run(R.string.update_checking, Updater::check, null, false);
+        });
     }
 
     /** Checks quietly when the last check is old, so opening the app is enough. */
@@ -48,6 +57,7 @@ final class UpdatePanel {
 
     private void run(int label, Work work, Runnable done, boolean reportFailure) {
         busy = true;
+        nightly.setEnabled(false);
         show(activity.getString(label));
         Context app = activity.getApplicationContext();
         new Thread(() -> {
@@ -61,6 +71,7 @@ final class UpdatePanel {
             boolean success = ok;
             activity.runOnUiThread(() -> {
                 busy = false;
+                nightly.setEnabled(true);
                 if (activity.isDestroyed()) return;
                 activity.refreshStatus(null);
                 if (!success) {

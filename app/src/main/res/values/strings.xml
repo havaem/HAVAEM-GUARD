@@ -105,6 +105,8 @@
     <string name="step_update">Update the app</string>
 
     <!-- Updates -->
+    <string name="update_nightly">Nightly updates</string>
+    <string name="update_nightly_summary">Newest builds, may be unstable</string>
     <string name="update_title">Update</string>
     <string name="update_current">Version %1$s</string>
     <string name="update_available">%1$s is available</string>
