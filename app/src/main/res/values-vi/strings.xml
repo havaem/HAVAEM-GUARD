@@ -105,6 +105,8 @@
     <string name="step_update">Cập nhật ứng dụng</string>
 
     <!-- Updates -->
+    <string name="update_nightly">Nhận bản nightly</string>
+    <string name="update_nightly_summary">Mới nhất, có thể chưa ổn định</string>
     <string name="update_title">Cập nhật</string>
     <string name="update_current">Phiên bản %1$s</string>
     <string name="update_available">Có bản %1$s</string>

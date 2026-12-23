@@ -2,6 +2,7 @@ package com.havaem.guard;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -75,12 +76,20 @@ public class GuardLogicTest {
         assertEquals("a.b", SleepGuard.touched("a.b_"));
     }
 
-    @Test public void onlyReleaseTagsAreUpdates() {
-        assertEquals(12, Updater.buildNumber("v1.0.12"));
+    @Test public void newestApkIsPickedAcrossChannels() {
+        String base = "https://github.com/havaem/HAVAEM-GUARD/releases/download/";
+        String stable = "<link href=\"https://github.com/havaem/HAVAEM-GUARD/releases/tag/v1.0.9\"/>\n"
+                + "    <title>HAVAEMGuard v1.0.9</title>";
+        String nightly = stable.replace("tag/v1.0.9", "tag/nightly-3")
+                .replace("Guard v1.0.9<", "Guard v1.0.12 (nightly)<");
+        String apk = base + "nightly-3/HAVAEMGuard-v1.0.12.apk";
+        assertEquals(apk, Updater.newestApk(stable + nightly));
+        assertEquals(apk, Updater.newestApk(nightly + stable));
+        assertEquals(12, Updater.buildNumber(apk));
         assertEquals(-1, Updater.buildNumber(null));
-        assertEquals(-1, Updater.buildNumber("releases"));
-        assertEquals(-1, Updater.buildNumber("v1.0.12/../x"));
-        assertEquals(-1, Updater.buildNumber("v1.0.99999999999"));
+        assertEquals(-1, Updater.buildNumber("https://example.com/HAVAEMGuard-v1.0.99.apk"));
+        assertEquals(-1, Updater.buildNumber(base + "v1/../HAVAEMGuard-v1.0.99999999999.apk"));
+        assertNull(Updater.newestApk("<feed></feed>"));
     }
 
     @Test public void requestsAreSpacedOut() {
