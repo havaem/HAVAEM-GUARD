@@ -36,6 +36,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.NumberPicker;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.ScrollView;
@@ -47,6 +48,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MainActivity extends Activity {
+    /** Opens the FCM diagnostics; sent by the button on the notification. */
+    static final String ACTION_DIAGNOSTICS = "com.havaem.guard.DIAGNOSTICS";
     private static final String STATE_THEME_PANEL = "theme_panel_open";
     private static final String STATE_THEME_SCROLL = "theme_panel_scroll";
     private static final String[] LANGUAGE_CODES = {
@@ -62,8 +65,10 @@ public class MainActivity extends Activity {
     private static final String KEY_PLAY_STORE_SEEN = "play_store_seen";
     private static final String KEY_SETUP_SHOWN = "setup_shown";
 
-    /** Same order as R.array.interval_entries. */
+    /** Same order as R.array.interval_entries, whose extra last entry asks for a number. */
     private static final int[] CHECK_MINUTES = {15, 30, 60};
+    /** Same order as R.array.text_size_entries. */
+    private static final int[] TEXT_PERCENTS = {90, 100, 115, 130};
 
     /** Pages share one scroll view; only one is visible. The first is Home. */
     private static final int[] PAGES = {
@@ -126,8 +131,9 @@ public class MainActivity extends Activity {
     private final Handler uiHandler = new Handler(Looper.getMainLooper());
     /** The service checks shortly after the page opens; show its result when it arrives. */
     private final SharedPreferences.OnSharedPreferenceChangeListener guardLogListener = (prefs, key) -> {
-        if (key == null || !key.startsWith(GuardLog.KEY_PREFIX) || GuardLog.KEY_CHECK_UPTIME.equals(key)) return;
-        refreshStatus(null);
+        if (key == null || GuardLog.KEY_CHECK_UPTIME.equals(key)) return;
+        // Protection can also be turned off from the notification while the page is open.
+        if (key.startsWith(GuardLog.KEY_PREFIX) || SettingsGuard.PREF_ENABLED.equals(key)) refreshStatus(null);
     };
     private final Runnable notificationAccessFollowUp = new Runnable() {
         @Override public void run() {
@@ -149,7 +155,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         // The palette overlays the pal_* colours of AppTheme before anything is inflated.
-        getTheme().applyStyle(Palettes.STYLES[Palettes.current(this)], true);
+        Palettes.apply(this, getTheme(), Palettes.current(this));
         super.onCreate(savedInstanceState);
         shownNightMode = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
         // A recreated activity can keep its window, so set the background explicitly.
@@ -166,7 +172,9 @@ public class MainActivity extends Activity {
         setupThemePicker();
         ((TextView) findViewById(R.id.pageTitle)).setTypeface(Fonts.title());
         statusHeadline.setTypeface(Fonts.title());
+        setupTextSizePicker();
         setupAppearance();
+        setupBlackBackground();
         setupGlassMaterial();
         setupSwitches();
         bindActions();
@@ -184,6 +192,7 @@ public class MainActivity extends Activity {
             themePanel.restoreScrollX(savedInstanceState.getInt(STATE_THEME_SCROLL, -1));
             themePanel.show(false);
         }
+        if (savedInstanceState == null && ACTION_DIAGNOSTICS.equals(getIntent().getAction())) openFcmDiagnostics();
         // refreshStatus() runs in onResume(), which always follows onCreate().
     }
 
@@ -345,26 +354,50 @@ public class MainActivity extends Activity {
         row.findViewById(R.id.rowIcon).setVisibility(View.GONE);
         row.setPadding(0, row.getPaddingTop(), 0, row.getPaddingBottom());
         String[] names = getResources().getStringArray(R.array.interval_entries);
-        int selected = 1;
+        int minutes = SettingsGuard.checkMinutes(this);
+        int custom = CHECK_MINUTES.length;
+        int selected = custom;
         for (int i = 0; i < CHECK_MINUTES.length; i++) {
-            if (CHECK_MINUTES[i] == SettingsGuard.checkMinutes(this)) selected = i;
+            if (CHECK_MINUTES[i] == minutes) selected = i;
         }
         int checked = selected;
-        bindMenuRow(row, 0, R.string.check_interval, names[checked]);
+        String shown = checked == custom ? getString(R.string.interval_minutes, minutes) : names[checked];
+        bindMenuRow(row, 0, R.string.check_interval, shown);
         View setupRow = findViewById(R.id.setupInterval);
-        bindMenuRow(setupRow, R.drawable.ic_tools, R.string.check_interval, names[checked]);
+        bindMenuRow(setupRow, R.drawable.ic_tools, R.string.check_interval, shown);
         setupRow.setOnClickListener(v -> row.performClick());
         row.setOnClickListener(v -> new AlertDialog.Builder(this)
                 .setTitle(R.string.check_interval)
                 .setSingleChoiceItems(names, checked, (d, which) -> {
                     d.dismiss();
-                    if (which == checked) return;
-                    SettingsGuard.setCheckMinutes(this, CHECK_MINUTES[which]);
-                    if (SettingsGuard.isProtectionEnabled(this)) startProtectionService();
-                    setupIntervalPicker();
+                    if (which == custom) askCheckMinutes(minutes);
+                    else if (which != checked) applyCheckMinutes(CHECK_MINUTES[which]);
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show());
+    }
+
+    private void askCheckMinutes(int current) {
+        NumberPicker picker = new NumberPicker(this);
+        picker.setMinValue(SettingsGuard.MIN_CHECK_MINUTES);
+        picker.setMaxValue(SettingsGuard.MAX_CHECK_MINUTES);
+        picker.setValue(current);
+        picker.setWrapSelectorWheel(false);
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.interval_custom_title)
+                .setView(picker)
+                .setPositiveButton(android.R.string.ok, (d, which) -> {
+                    picker.clearFocus(); // Takes over a number that is still being typed.
+                    applyCheckMinutes(picker.getValue());
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void applyCheckMinutes(int minutes) {
+        SettingsGuard.setCheckMinutes(this, minutes);
+        if (SettingsGuard.isProtectionEnabled(this)) startProtectionService();
+        setupIntervalPicker();
     }
 
     private void setupThemePicker() {
@@ -372,6 +405,27 @@ public class MainActivity extends Activity {
                 getString(Palettes.NAMES[Palettes.current(this)]));
         themePanel = new ThemePanel(this, themeButton, this::onThemePicked);
         themeButton.setOnClickListener(v -> themePanel.show(true));
+    }
+
+    private void setupTextSizePicker() {
+        View row = findViewById(R.id.textSizeButton);
+        String[] names = getResources().getStringArray(R.array.text_size_entries);
+        int selected = 1;
+        for (int i = 0; i < TEXT_PERCENTS.length; i++) {
+            if (TEXT_PERCENTS[i] == ThemeHelper.getTextPercent(this)) selected = i;
+        }
+        int checked = selected;
+        bindMenuRow(row, R.drawable.ic_text_size, R.string.text_size, names[checked]);
+        row.setOnClickListener(v -> new AlertDialog.Builder(this)
+                .setTitle(R.string.text_size)
+                .setSingleChoiceItems(names, checked, (d, which) -> {
+                    d.dismiss();
+                    if (which == checked) return;
+                    ThemeHelper.setTextPercent(this, TEXT_PERCENTS[which]);
+                    PageTransition.recreate(this);
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show());
     }
 
     /**
@@ -534,6 +588,16 @@ public class MainActivity extends Activity {
         });
     }
 
+    private void setupBlackBackground() {
+        Switch black = findViewById(R.id.blackSwitch);
+        black.setSaveEnabled(false); // Mirrors the stored choice; a restored copy would recreate again.
+        black.setChecked(ThemeHelper.isBlackEnabled(this));
+        black.setOnCheckedChangeListener((view, checked) -> {
+            ThemeHelper.setBlackEnabled(this, checked);
+            if (ThemeHelper.isDark(this)) PageTransition.recreate(this);
+        });
+    }
+
     private void setupGlassMaterial() {
         boolean supported = HyperOsMaterial.isDeviceSupported();
         suppressGlassCallbacks = true;
@@ -556,8 +620,8 @@ public class MainActivity extends Activity {
                 HyperOsMaterial.isAllowedNow(this);
         int base = AppColors.get(this, R.attr.pal_bg);
         if (wanted && headerBackdrop.isHardwareAccelerated()) {
-            headerBackdrop.enableGlass(findViewById(R.id.root), dp(30), base,
-                    AppColors.get(this, R.attr.pal_glass_header), dp(20), contentRoot);
+            int glass = 0xB8000000 | base & 0xFFFFFF; // 72% of whatever the background is now.
+            headerBackdrop.enableGlass(findViewById(R.id.root), dp(30), base, glass, dp(20), contentRoot);
         } else {
             headerBackdrop.showSolid(base, dp(20));
         }
@@ -586,6 +650,9 @@ public class MainActivity extends Activity {
             }
         });
 
+        bindReconnectSwitch(R.id.reconnectUnlockSwitch, SettingsGuard.RECONNECT_ON_UNLOCK);
+        bindReconnectSwitch(R.id.reconnectNetworkSwitch, SettingsGuard.RECONNECT_ON_NETWORK);
+
         notificationSwitch.setOnCheckedChangeListener((buttonView, checked) -> {
             if (suppressSwitchCallbacks) return;
             SettingsGuard.setPersistentNotification(this, checked);
@@ -600,6 +667,12 @@ public class MainActivity extends Activity {
         });
     }
 
+    private void bindReconnectSwitch(int id, String trigger) {
+        Switch view = findViewById(id);
+        view.setChecked(SettingsGuard.reconnects(this, trigger));
+        view.setOnCheckedChangeListener((v, checked) -> SettingsGuard.setReconnects(this, trigger, checked));
+    }
+
     /** Turning protection on without the permission asks for it, then continues on return. */
     private void setProtection(boolean on) {
         enablePending = false;
@@ -609,15 +682,13 @@ public class MainActivity extends Activity {
             openWriteSettings();
             return;
         }
-        SettingsGuard.setProtectionEnabled(this, on);
         if (on) {
+            SettingsGuard.setProtectionEnabled(this, true);
             if (SettingsGuard.usePersistentNotification(this)) ensurePersistentNotificationAccess();
             startProtectionService();
             if (SettingsGuard.repair(this).changed) FcmReconnect.kick(this);
         } else {
-            stopService(new Intent(this, GuardService.class));
-            SleepReceiver.update(this);
-            SleepGuard.release(this);
+            GuardService.turnOff(this);
         }
         refreshStatus(null);
     }

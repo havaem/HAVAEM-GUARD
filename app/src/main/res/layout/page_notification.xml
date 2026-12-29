@@ -8,7 +8,7 @@
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
             <TextView android:id="@+id/previewTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:textColor="?attr/pal_text_primary" android:textSize="15sp" android:textStyle="bold" />
             <TextView android:id="@+id/previewText" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="2" android:paddingTop="2dp" android:textColor="?attr/pal_text_secondary" android:textSize="14sp" />
-            <TextView android:id="@+id/previewAction" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingTop="10dp" android:text="@string/notif_reconnect" android:textColor="?attr/pal_blue" android:textSize="14sp" android:textStyle="bold" />
+            <TextView android:id="@+id/previewAction" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingTop="10dp" android:textColor="?attr/pal_blue" android:textSize="14sp" android:textStyle="bold" />
         </LinearLayout>
         <TextView android:id="@+id/previewTime" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:textColor="?attr/pal_text_secondary" android:textSize="12.5sp" />
     </LinearLayout>
@@ -22,13 +22,22 @@
         <EditText android:id="@+id/notifTitleEdit" style="@style/Input" android:hint="@string/app_name" android:inputType="textCapSentences" android:maxLength="40" />
         <TextView style="@style/FieldLabel" android:labelFor="@+id/notifTextEdit" android:text="@string/notif_text_label" />
         <EditText android:id="@+id/notifTextEdit" style="@style/Input" android:hint="@string/notif_text_hint" android:inputType="textCapSentences" android:maxLength="100" />
+        <TextView style="@style/FieldLabel" android:text="@string/notif_insert_label" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <Button android:id="@+id/notifInsertTime" style="@style/SecondaryButton" android:layout_width="0dp" android:layout_marginEnd="6dp" android:layout_weight="1" android:text="@string/notif_insert_time" />
+            <Button android:id="@+id/notifInsertRepairs" style="@style/SecondaryButton" android:layout_width="0dp" android:layout_weight="1" android:text="@string/notif_insert_repairs" />
+        </LinearLayout>
         <TextView style="@style/FieldLabel" android:text="@string/notif_icon_label" />
-        <LinearLayout android:id="@+id/notifIcons" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="horizontal" />
+        <GridLayout android:id="@+id/notifIcons" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="-3dp" android:layout_marginRight="-3dp" android:layout_marginTop="3dp" android:columnCount="6" />
+        <TextView style="@style/FieldLabel" android:text="@string/notif_color_label" />
+        <GridLayout android:id="@+id/notifColors" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="-3dp" android:layout_marginRight="-3dp" android:layout_marginTop="3dp" android:columnCount="6" />
     </LinearLayout>
     <LinearLayout style="@style/Card">
         <Switch android:id="@+id/notifTimeSwitch" style="@style/SwitchRow" android:text="@string/notif_time" />
         <View style="@style/RowDivider" />
         <Switch android:id="@+id/notifActionSwitch" style="@style/SwitchRow" android:text="@string/notif_action" />
+        <Switch android:id="@+id/notifDiagnosticsSwitch" style="@style/SwitchRow" android:text="@string/notif_action_diagnostics" />
+        <Switch android:id="@+id/notifTurnOffSwitch" style="@style/SwitchRow" android:text="@string/notif_action_turn_off" />
     </LinearLayout>
     <LinearLayout style="@style/Card">
         <Button android:id="@+id/notifSystemBtn" style="@style/SecondaryButton" android:text="@string/notif_system" />

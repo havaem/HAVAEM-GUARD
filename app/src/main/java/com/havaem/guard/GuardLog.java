@@ -50,10 +50,14 @@ final class GuardLog {
         return prefs(context).getLong(KEY_CHECK_AT, 0L);
     }
 
+    static int repairCount(Context context) {
+        return prefs(context).getInt(KEY_REPAIR_COUNT, 0);
+    }
+
     static void recordRepair(Context context) {
         SharedPreferences prefs = prefs(context);
         prefs.edit()
-                .putInt(KEY_REPAIR_COUNT, prefs.getInt(KEY_REPAIR_COUNT, 0) + 1)
+                .putInt(KEY_REPAIR_COUNT, repairCount(context) + 1)
                 .putLong(KEY_REPAIR_AT, System.currentTimeMillis())
                 .apply();
     }
@@ -86,7 +90,7 @@ final class GuardLog {
         long checkAt = prefs.getLong(KEY_CHECK_AT, 0L);
         out.append(checkAt == 0L ? context.getString(R.string.activity_no_check)
                 : context.getString(R.string.activity_last_check, formatTime(context, checkAt)));
-        int repairs = prefs.getInt(KEY_REPAIR_COUNT, 0);
+        int repairs = repairCount(context);
         out.append('\n').append(repairs == 0 ? context.getString(R.string.activity_no_repairs)
                 : context.getString(R.string.activity_repairs, repairs,
                         formatTime(context, prefs.getLong(KEY_REPAIR_AT, 0L))));

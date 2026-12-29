@@ -171,7 +171,7 @@ adb shell wm density reset
 
 # Taps a theme in the Theme panel's horizontal strip, swiping the strip toward it first
 # when it is off screen or cut off at an edge.
-THEMES="classic|hyperos blue|guardian teal|indigo dusk|google classic|sakura|sunset amber|graphite|aurora"
+THEMES="classic|hyperos blue|guardian teal|indigo dusk|google classic|sakura|sunset amber|graphite|aurora|wallpaper"
 tap_theme() {
   local step plan
   for step in 1 2 3 4 5 6 7 8; do

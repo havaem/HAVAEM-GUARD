@@ -25,10 +25,11 @@ To save battery, the China ROM of HyperOS freezes Google Play services when the 
 
 | | |
 |---|---|
-| **Freeze protection** | Keeps Google Play services on the exemption lists and adds it back when HyperOS removes it. |
+| **Freeze protection** | Keeps Google Play services and the apps you choose on the exemption list and adds them back when HyperOS removes them. |
 | **Sleep protection** | Keeps working from 23:00 to 07:59, when HyperOS 4 is stricter. |
-| **FCM reconnect** | At the interval you choose, on unlock and after a network change. |
-| **Custom notification** | Change the title, text and icon; add the last check time and a reconnect button. |
+| **FCM reconnect** | At the interval you choose (5 minutes to 12 hours), on unlock and after a network change. Each trigger can be turned off. |
+| **Custom notification** | Change the title, text, icon and color; insert the check time and repair count; add buttons to reconnect, open diagnostics or turn off protection. |
+| **Custom appearance** | 10 themes, including one that follows your wallpaper (Android 12 and later), a pure black background and the app's own text size. |
 | **In-app updates** | Checks for a new version when you open the app, downloads it from GitHub Releases and installs it after you confirm. A nightly channel is available for early builds. |
 | **Troubleshooting** | **Still missing notifications?** opens the exact settings to fix. |
 
@@ -47,9 +48,9 @@ To save battery, the China ROM of HyperOS freezes Google Play services when the 
 </tr>
 </table>
 
-### 9 color themes, light and dark
+### 10 color themes, light and dark
 
-<img src="docs/en/themes.png" alt="Five of the nine HAVAEMGuard color themes" />
+<img src="docs/en/themes.png" alt="Five of the ten HAVAEMGuard color themes" />
 
 ## Install
 

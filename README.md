@@ -25,10 +25,11 @@ Không cần root hay Shizuku.
 
 | | |
 |---|---|
-| **Chống đóng băng** | Giữ Google Play services trong danh sách miễn hạn chế, tự thêm lại khi HyperOS xóa. |
+| **Chống đóng băng** | Giữ Google Play services và những ứng dụng bạn chọn trong danh sách miễn hạn chế, tự thêm lại khi HyperOS xóa. |
 | **Bảo vệ khi ngủ** | Vẫn hoạt động từ 23:00 đến 07:59, khi HyperOS 4 siết chặt hơn. |
-| **Tự nối lại FCM** | Theo nhịp bạn chọn, khi mở khóa và sau khi đổi mạng. |
-| **Thông báo tùy biến** | Đổi tiêu đề, nội dung, biểu tượng; thêm giờ kiểm tra và nút kết nối lại. |
+| **Tự nối lại FCM** | Theo nhịp bạn chọn (5 phút đến 12 giờ), khi mở khóa và sau khi đổi mạng. Tắt được từng trường hợp. |
+| **Thông báo tùy biến** | Đổi tiêu đề, nội dung, biểu tượng, màu; chèn giờ kiểm tra và số lần sửa; thêm nút kết nối lại, chẩn đoán, tắt bảo vệ. |
+| **Giao diện tùy biến** | 10 chủ đề, có chủ đề theo màu hình nền (Android 12 trở lên), nền đen tuyệt đối và cỡ chữ riêng. |
 | **Cập nhật trong app** | Tự kiểm tra bản mới khi mở app, tải từ GitHub Releases và cài sau khi bạn xác nhận. Có kênh nightly cho ai muốn thử sớm. |
 | **Hướng dẫn xử lý** | Mục **Vẫn mất thông báo?** mở đúng cài đặt cần sửa. |
 
@@ -47,9 +48,9 @@ Không cần root hay Shizuku.
 </tr>
 </table>
 
-### 9 chủ đề màu, sáng và tối
+### 10 chủ đề màu, sáng và tối
 
-<img src="docs/themes.png" alt="Năm trong số chín chủ đề màu của HAVAEMGuard" />
+<img src="docs/themes.png" alt="Năm trong số mười chủ đề màu của HAVAEMGuard" />
 
 ## Cài đặt
 

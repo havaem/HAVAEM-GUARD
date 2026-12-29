@@ -3,18 +3,22 @@ package com.havaem.guard;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
 import android.text.Editable;
+import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.GridLayout;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.Space;
 import android.widget.Switch;
 import android.widget.TextView;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /** The notification page: a live preview, and every choice applied as soon as it is made. */
 final class NotificationPanel {
@@ -24,8 +28,10 @@ final class NotificationPanel {
     private final EditText titleEdit;
     private final EditText textEdit;
     private final Switch timeSwitch;
-    private final Switch actionSwitch;
-    private final LinearLayout icons;
+    /** In the order of NotificationStyle.ACTION_LABELS. */
+    private final Switch[] actionSwitches;
+    private final GridLayout icons;
+    private final GridLayout colors;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable apply = this::apply;
     private NotificationStyle style;
@@ -37,11 +43,17 @@ final class NotificationPanel {
         titleEdit = activity.findViewById(R.id.notifTitleEdit);
         textEdit = activity.findViewById(R.id.notifTextEdit);
         timeSwitch = activity.findViewById(R.id.notifTimeSwitch);
-        actionSwitch = activity.findViewById(R.id.notifActionSwitch);
+        actionSwitches = new Switch[] {
+                activity.findViewById(R.id.notifActionSwitch),
+                activity.findViewById(R.id.notifDiagnosticsSwitch),
+                activity.findViewById(R.id.notifTurnOffSwitch)
+        };
         icons = activity.findViewById(R.id.notifIcons);
+        colors = activity.findViewById(R.id.notifColors);
         // They mirror the stored style; a restored copy would only repeat it.
-        for (View view : new View[] {titleEdit, textEdit, timeSwitch, actionSwitch}) view.setSaveEnabled(false);
-        buildIcons();
+        for (View view : new View[] {titleEdit, textEdit, timeSwitch}) view.setSaveEnabled(false);
+        for (View view : actionSwitches) view.setSaveEnabled(false);
+        buildChoices();
 
         TextWatcher watcher = new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -60,11 +72,16 @@ final class NotificationPanel {
             style.showTime = checked;
             changed(0L);
         });
-        actionSwitch.setOnCheckedChangeListener((view, checked) -> {
-            if (binding) return;
-            style.showAction = checked;
-            changed(0L);
-        });
+        for (int i = 0; i < actionSwitches.length; i++) {
+            final int action = i;
+            actionSwitches[i].setOnCheckedChangeListener((view, checked) -> {
+                if (binding) return;
+                style.actions[action] = checked;
+                changed(0L);
+            });
+        }
+        activity.findViewById(R.id.notifInsertTime).setOnClickListener(v -> insert(NotificationStyle.TIME));
+        activity.findViewById(R.id.notifInsertRepairs).setOnClickListener(v -> insert(NotificationStyle.REPAIRS));
         activity.findViewById(R.id.notifResetBtn).setOnClickListener(v -> {
             NotificationStyle.reset(activity);
             bind();
@@ -91,9 +108,21 @@ final class NotificationPanel {
         titleEdit.setText(style.title);
         textEdit.setText(style.text);
         timeSwitch.setChecked(style.showTime);
-        actionSwitch.setChecked(style.showAction);
+        for (int i = 0; i < actionSwitches.length; i++) actionSwitches[i].setChecked(style.actions[i]);
         binding = false;
         preview();
+    }
+
+    /** Puts a placeholder at the cursor of the title, or else into the text. */
+    private void insert(String placeholder) {
+        EditText field = titleEdit.hasFocus() ? titleEdit : textEdit;
+        int from = field.length();
+        int to = from;
+        if (field.hasFocus()) {
+            from = Math.min(field.getSelectionStart(), field.getSelectionEnd());
+            to = Math.max(field.getSelectionStart(), field.getSelectionEnd());
+        }
+        field.getText().replace(from, to, placeholder);
     }
 
     private void changed(long delayMs) {
@@ -115,14 +144,19 @@ final class NotificationPanel {
     }
 
     private void preview() {
-        String title = style.title.trim();
-        ((TextView) activity.findViewById(R.id.previewTitle))
-                .setText(title.isEmpty() ? activity.getString(R.string.app_name) : title);
-        ((TextView) activity.findViewById(R.id.previewText)).setText(NotificationStyle.pick(
-                style.text, activity.getString(R.string.notification_active), false));
+        ((TextView) activity.findViewById(R.id.previewTitle)).setText(style.shownTitle(activity));
+        ((TextView) activity.findViewById(R.id.previewText)).setText(
+                style.shownText(activity, activity.getString(R.string.notification_active), false));
         ImageView icon = activity.findViewById(R.id.previewIcon);
         icon.setImageResource(NotificationStyle.ICONS[style.icon]);
-        activity.findViewById(R.id.previewAction).setVisibility(style.showAction ? View.VISIBLE : View.GONE);
+        icon.setBackgroundTintList(style.color == 0 ? null : ColorStateList.valueOf(style.color));
+        List<String> labels = new ArrayList<>();
+        for (int i = 0; i < style.actions.length; i++) {
+            if (style.actions[i]) labels.add(activity.getString(NotificationStyle.ACTION_LABELS[i]));
+        }
+        TextView action = activity.findViewById(R.id.previewAction);
+        action.setText(TextUtils.join("     ", labels));
+        action.setVisibility(labels.isEmpty() ? View.GONE : View.VISIBLE);
         TextView time = activity.findViewById(R.id.previewTime);
         time.setVisibility(style.showTime ? View.VISIBLE : View.GONE);
         long checkedAt = GuardLog.lastCheckAt(activity);
@@ -131,29 +165,55 @@ final class NotificationPanel {
 
         int unselected = AppColors.get(activity, R.attr.pal_text_primary);
         for (int i = 0; i < NotificationStyle.ICONS.length; i++) {
-            ImageView choice = (ImageView) icons.getChildAt(2 * i);
+            ImageView choice = (ImageView) icons.getChildAt(i);
             boolean selected = i == style.icon;
             choice.setSelected(selected);
             choice.setImageTintList(ColorStateList.valueOf(selected ? Color.WHITE : unselected));
         }
+        for (int i = 0; i < NotificationStyle.COLORS.length; i++) {
+            ImageView choice = (ImageView) colors.getChildAt(i);
+            boolean selected = NotificationStyle.COLORS[i] == style.color;
+            choice.setSelected(selected);
+            choice.setImageResource(selected ? R.drawable.ic_stat_check : 0);
+        }
     }
 
-    private void buildIcons() {
+    private void buildChoices() {
         for (int i = 0; i < NotificationStyle.ICONS.length; i++) {
             final int index = i;
-            if (i > 0) icons.addView(new Space(activity), new LinearLayout.LayoutParams(activity.dp(6), 1));
-            ImageView choice = new ImageView(activity);
+            ImageView choice = addChoice(icons, NotificationStyle.ICON_NAMES[i], () -> style.icon = index);
             choice.setImageResource(NotificationStyle.ICONS[i]);
             choice.setBackgroundResource(R.drawable.icon_choice_bg);
-            choice.setPadding(0, activity.dp(12), 0, activity.dp(12));
-            choice.setContentDescription(activity.getString(NotificationStyle.ICON_NAMES[i]));
-            choice.setFocusable(true);
-            choice.setOnClickListener(v -> {
-                style.icon = index;
-                changed(0L);
-            });
-            icons.addView(choice, new LinearLayout.LayoutParams(0, activity.dp(48), 1f));
         }
+        for (int i = 0; i < NotificationStyle.COLORS.length; i++) {
+            final int color = NotificationStyle.COLORS[i];
+            ImageView choice = addChoice(colors, NotificationStyle.COLOR_NAMES[i], () -> style.color = color);
+            GradientDrawable swatch = new GradientDrawable();
+            swatch.setColor(color == 0 ? AppColors.get(activity, R.attr.pal_surface_alt) : color);
+            swatch.setCornerRadius(activity.dp(16));
+            choice.setBackground(swatch);
+            choice.setImageTintList(ColorStateList.valueOf(
+                    color == 0 ? AppColors.get(activity, R.attr.pal_text_primary) : Color.WHITE));
+        }
+    }
+
+    private ImageView addChoice(GridLayout grid, int nameRes, Runnable pick) {
+        ImageView choice = new ImageView(activity);
+        choice.setPadding(0, activity.dp(12), 0, activity.dp(12));
+        choice.setContentDescription(activity.getString(nameRes));
+        choice.setFocusable(true);
+        choice.setOnClickListener(v -> {
+            pick.run();
+            changed(0L);
+        });
+        GridLayout.LayoutParams params = new GridLayout.LayoutParams(
+                GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 1f));
+        params.width = 0;
+        params.height = activity.dp(48);
+        int gap = activity.dp(3);
+        params.setMargins(gap, gap, gap, gap);
+        grid.addView(choice, params);
+        return choice;
     }
 
     /** Hiding the icon or the lock-screen copy is up to Android, on the channel's own page. */

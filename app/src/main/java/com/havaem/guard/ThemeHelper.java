@@ -8,6 +8,8 @@ public final class ThemeHelper {
     private static final String KEY_MODE = "appearance_mode";
     private static final String KEY_GLASS = "hyperos_glass_material";
     private static final String KEY_PALETTE = "ui_palette";
+    private static final String KEY_BLACK = "black_background";
+    private static final String KEY_TEXT_PERCENT = "text_percent";
 
     public static final String MODE_SYSTEM = "system";
     public static final String MODE_LIGHT = "light";
@@ -21,14 +23,43 @@ public final class ThemeHelper {
      */
     public static Context apply(Context context) {
         String mode = getMode(context);
-        if (MODE_SYSTEM.equals(mode)) return context;
+        int textPercent = getTextPercent(context);
+        if (MODE_SYSTEM.equals(mode) && textPercent == 100) return context;
 
         Configuration config = new Configuration(context.getResources().getConfiguration());
-        int night = MODE_DARK.equals(mode)
-                ? Configuration.UI_MODE_NIGHT_YES
-                : Configuration.UI_MODE_NIGHT_NO;
-        config.uiMode = (config.uiMode & ~Configuration.UI_MODE_NIGHT_MASK) | night;
+        if (!MODE_SYSTEM.equals(mode)) {
+            int night = MODE_DARK.equals(mode)
+                    ? Configuration.UI_MODE_NIGHT_YES
+                    : Configuration.UI_MODE_NIGHT_NO;
+            config.uiMode = (config.uiMode & ~Configuration.UI_MODE_NIGHT_MASK) | night;
+        }
+        config.fontScale *= textPercent / 100f;
         return context.createConfigurationContext(config);
+    }
+
+    /** Text size of the app, on top of the system's own font size. */
+    static int getTextPercent(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_TEXT_PERCENT, 100);
+    }
+
+    static void setTextPercent(Context context, int percent) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit()
+                .putInt(KEY_TEXT_PERCENT, percent)
+                .apply();
+    }
+
+    /** A pure black page background whenever the app is dark. */
+    static boolean isBlackEnabled(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getBoolean(KEY_BLACK, false);
+    }
+
+    static void setBlackEnabled(Context context, boolean enabled) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit()
+                .putBoolean(KEY_BLACK, enabled)
+                .apply();
     }
 
     public static String getMode(Context context) {

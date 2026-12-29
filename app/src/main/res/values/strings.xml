@@ -65,6 +65,7 @@
     <string name="palette_sunset_amber">Sunset Amber</string>
     <string name="palette_graphite">Graphite</string>
     <string name="palette_aurora">Aurora</string>
+    <string name="palette_wallpaper">Wallpaper</string>
 
     <!-- Guard activity log. -->
     <string name="activity_title">Activity</string>
@@ -74,7 +75,7 @@
     <string name="activity_repairs">Repairs: %1$d · last: %2$s</string>
     <string name="activity_interrupted">Interrupted for about %1$s (%2$s)</string>
     <string name="activity_start_failed">Could not start (%1$s): %2$s</string>
-    <string name="notification_repeated">HyperOS keeps removing FCM</string>
+    <string name="notification_repeated">HyperOS keeps clearing the exemption list</string>
 
     <!-- Home -->
     <string name="back">Back</string>
@@ -86,7 +87,10 @@
         <item>15 minutes · Most reliable</item>
         <item>30 minutes · Balanced</item>
         <item>1 hour · Saves battery</item>
+        <item>Custom…</item>
     </string-array>
+    <string name="interval_custom_title">Check every (minutes)</string>
+    <string name="interval_minutes">%1$d minutes</string>
     <string name="steps_title">Also to do</string>
     <string name="step_permission">Modify system settings permission needed</string>
     <string name="step_permission_button">Allow</string>
@@ -132,6 +136,9 @@
 
     <string name="tools_title">Details and tools</string>
     <string name="details_title">All checks</string>
+    <string name="reconnect_title">Reconnect FCM</string>
+    <string name="reconnect_unlock">On unlock</string>
+    <string name="reconnect_network">After a network change</string>
     <string name="brightness_title">Light or dark</string>
 
     <!-- Notification page -->
@@ -145,9 +152,29 @@
     <string name="notif_icon_heart">Heart</string>
     <string name="notif_icon_check">Check mark</string>
     <string name="notif_icon_dot">Dot</string>
+    <string name="notif_icon_star">Star</string>
+    <string name="notif_icon_bolt">Lightning</string>
+    <string name="notif_icon_lock">Lock</string>
+    <string name="notif_icon_cloud">Cloud</string>
+    <string name="notif_icon_flag">Flag</string>
+    <string name="notif_icon_ring">Ring</string>
+    <string name="notif_color_label">Color</string>
+    <string name="notif_color_default">Default color</string>
+    <string name="notif_color_blue">Blue</string>
+    <string name="notif_color_green">Green</string>
+    <string name="notif_color_orange">Orange</string>
+    <string name="notif_color_red">Red</string>
+    <string name="notif_color_purple">Purple</string>
+    <string name="notif_insert_label">Insert into the title or text</string>
+    <string name="notif_insert_time">Check time</string>
+    <string name="notif_insert_repairs">Repair count</string>
     <string name="notif_time">Show last check time</string>
     <string name="notif_action">Reconnect button</string>
     <string name="notif_reconnect">Reconnect</string>
+    <string name="notif_action_diagnostics">FCM diagnostics button</string>
+    <string name="notif_diagnostics">Diagnostics</string>
+    <string name="notif_action_turn_off">Turn off protection button</string>
+    <string name="notif_turn_off">Turn off</string>
     <string name="notif_system">System notification settings</string>
     <string name="notif_reset">Reset to default</string>
 </resources>
