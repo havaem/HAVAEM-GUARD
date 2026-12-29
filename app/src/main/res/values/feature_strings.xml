@@ -14,11 +14,22 @@
     <string name="autostart_unknown">Unknown</string>
     <string name="autostart_manager_unavailable">HyperOS Autostart settings could not be opened</string>
     <string name="app_settings_unavailable">App settings could not be opened</string>
+    <string name="keep_apps_hint">Turn on a switch to keep that app on the exemption list. Tap a name for its Autostart.</string>
+    <string name="keep_app">Keep %1$s on the exemption list</string>
 
     <string name="appearance_title">Appearance and language</string>
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
+    <string name="black_background">Black background</string>
+    <string name="black_background_summary">In dark mode, for OLED screens</string>
+    <string name="text_size">Text size</string>
+    <string-array name="text_size_entries">
+        <item>Small</item>
+        <item>Default</item>
+        <item>Large</item>
+        <item>Largest</item>
+    </string-array>
     <string name="glass_material">Frosted glass</string>
     <string name="glass_material_unavailable">Not supported on this device</string>
 </resources>

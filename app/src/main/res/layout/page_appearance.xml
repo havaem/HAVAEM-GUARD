@@ -10,9 +10,12 @@
             <RadioButton android:id="@+id/themeLight" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:background="@drawable/segment_item_bg" android:button="@null" android:gravity="center" android:singleLine="true" android:text="@string/theme_light" android:textSize="14sp" />
             <RadioButton android:id="@+id/themeDark" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:background="@drawable/segment_item_bg" android:button="@null" android:gravity="center" android:singleLine="true" android:text="@string/theme_dark" android:textSize="14sp" />
         </RadioGroup>
+        <Switch android:id="@+id/blackSwitch" style="@style/SwitchRow" android:layout_marginTop="8dp" android:text="@string/black_background" />
+        <TextView style="@style/SwitchSummary" android:text="@string/black_background_summary" />
     </LinearLayout>
     <LinearLayout style="@style/Card" android:padding="6dp">
         <include android:id="@+id/themeButton" layout="@layout/menu_row" />
+        <include android:id="@+id/textSizeButton" layout="@layout/menu_row" />
         <include android:id="@+id/languageButton" layout="@layout/menu_row" />
     </LinearLayout>
     <LinearLayout style="@style/Card">

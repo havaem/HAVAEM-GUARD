@@ -65,6 +65,7 @@
     <string name="palette_sunset_amber">Hổ phách chiều tà</string>
     <string name="palette_graphite">Than chì</string>
     <string name="palette_aurora">Cực quang</string>
+    <string name="palette_wallpaper">Theo hình nền</string>
 
     <!-- Guard activity log. -->
     <string name="activity_title">Hoạt động</string>
@@ -74,7 +75,7 @@
     <string name="activity_repairs">Số lần sửa: %1$d · gần nhất: %2$s</string>
     <string name="activity_interrupted">Bị gián đoạn khoảng %1$s (%2$s)</string>
     <string name="activity_start_failed">Không khởi động được (%1$s): %2$s</string>
-    <string name="notification_repeated">HyperOS liên tục xóa FCM</string>
+    <string name="notification_repeated">HyperOS liên tục xóa danh sách miễn trừ</string>
 
     <!-- Home -->
     <string name="back">Quay lại</string>
@@ -86,7 +87,10 @@
         <item>15 phút · Ổn định nhất</item>
         <item>30 phút · Cân bằng</item>
         <item>1 giờ · Tiết kiệm pin</item>
+        <item>Tùy chỉnh…</item>
     </string-array>
+    <string name="interval_custom_title">Nhịp kiểm tra (phút)</string>
+    <string name="interval_minutes">%1$d phút</string>
     <string name="steps_title">Việc cần làm thêm</string>
     <string name="step_permission">Cần quyền Sửa đổi cài đặt hệ thống</string>
     <string name="step_permission_button">Cấp quyền</string>
@@ -132,6 +136,9 @@
 
     <string name="tools_title">Chi tiết và công cụ</string>
     <string name="details_title">Tất cả kiểm tra</string>
+    <string name="reconnect_title">Tự nối lại FCM</string>
+    <string name="reconnect_unlock">Khi mở khóa</string>
+    <string name="reconnect_network">Sau khi đổi mạng</string>
     <string name="brightness_title">Sáng hoặc tối</string>
 
     <!-- Notification page -->
@@ -145,9 +152,29 @@
     <string name="notif_icon_heart">Trái tim</string>
     <string name="notif_icon_check">Dấu kiểm</string>
     <string name="notif_icon_dot">Chấm tròn</string>
+    <string name="notif_icon_star">Ngôi sao</string>
+    <string name="notif_icon_bolt">Tia sét</string>
+    <string name="notif_icon_lock">Ổ khóa</string>
+    <string name="notif_icon_cloud">Đám mây</string>
+    <string name="notif_icon_flag">Lá cờ</string>
+    <string name="notif_icon_ring">Vòng tròn</string>
+    <string name="notif_color_label">Màu</string>
+    <string name="notif_color_default">Màu mặc định</string>
+    <string name="notif_color_blue">Xanh dương</string>
+    <string name="notif_color_green">Xanh lá</string>
+    <string name="notif_color_orange">Cam</string>
+    <string name="notif_color_red">Đỏ</string>
+    <string name="notif_color_purple">Tím</string>
+    <string name="notif_insert_label">Chèn vào tiêu đề hoặc nội dung</string>
+    <string name="notif_insert_time">Giờ kiểm tra</string>
+    <string name="notif_insert_repairs">Số lần sửa</string>
     <string name="notif_time">Hiện giờ kiểm tra gần nhất</string>
     <string name="notif_action">Nút kết nối lại</string>
     <string name="notif_reconnect">Kết nối lại</string>
+    <string name="notif_action_diagnostics">Nút chẩn đoán FCM</string>
+    <string name="notif_diagnostics">Chẩn đoán</string>
+    <string name="notif_action_turn_off">Nút tắt bảo vệ</string>
+    <string name="notif_turn_off">Tắt bảo vệ</string>
     <string name="notif_system">Cài đặt thông báo của hệ thống</string>
     <string name="notif_reset">Đặt lại mặc định</string>
 </resources>

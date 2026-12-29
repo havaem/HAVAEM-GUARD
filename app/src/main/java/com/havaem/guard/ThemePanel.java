@@ -218,7 +218,7 @@ final class ThemePanel {
         column.addView(carousel, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        int count = Palettes.IDS.length;
+        int count = Palettes.COUNT;
         previews = new ThemePreviewView[count];
         names = new TextView[count];
         for (int i = 0; i < count; i++) {
@@ -275,7 +275,7 @@ final class ThemePanel {
         // The theme's colours, in the current light/dark mode: AppTheme + its overlay.
         Resources.Theme theme = activity.getResources().newTheme();
         theme.applyStyle(R.style.AppTheme, true);
-        theme.applyStyle(Palettes.STYLES[index], true);
+        Palettes.apply(context, theme, index);
         ThemePreviewView preview = new ThemePreviewView(context);
         preview.setTheme(theme);
         cell.addView(preview, new LinearLayout.LayoutParams(

@@ -103,6 +103,23 @@ public class GuardLogicTest {
                 SettingsGuard.repairedValue("a.b," + SELF, null, GMS, SELF));
     }
 
+    @Test public void chosenAppsAreKeptBesidesTheRequiredItem() {
+        assertEquals("a.b," + GMS + ",com.zing.zalo," + SELF,
+                SettingsGuard.repairedValue("a.b", null, GMS + ",com.zing.zalo", SELF));
+        assertEquals("a.b," + GMS + "," + SELF, SettingsGuard.repairedValue("a.b", null, GMS + ",", SELF));
+    }
+
+    @Test public void releasingAnAppLeavesTheOthers() {
+        assertEquals("a.b," + GMS, SettingsGuard.without("a.b, com.zing.zalo," + GMS, "com.zing.zalo"));
+        assertEquals("com.zing.zalo.beta", SettingsGuard.without("com.zing.zalo.beta", "com.zing.zalo"));
+        assertEquals("", SettingsGuard.without(null, "com.zing.zalo"));
+    }
+
+    @Test public void placeholdersAreFilledIn() {
+        assertEquals("OK 09:30, 3 / 3", NotificationStyle.fill("OK {time}, {repairs} / {repairs}", "09:30", 3));
+        assertEquals("{other} plain", NotificationStyle.fill("{other} plain", "09:30", 3));
+    }
+
     @Test public void ownNotificationTextNeverHidesAProblem() {
         assertEquals("auto", NotificationStyle.pick("  ", "auto", false));
         assertEquals("mine", NotificationStyle.pick(" mine ", "auto", false));

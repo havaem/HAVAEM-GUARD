@@ -61,6 +61,10 @@
         <item name="pal_segment_selected">@color/segment_selected</item>
     </style>
 
+    <style name="BlackBackground" parent="">
+        <item name="pal_bg">#000000</item>
+    </style>
+
     <!-- HyperOS-style pill switch used by every Switch in the app. -->
     <style name="FcmSwitch" parent="android:Widget.Material.CompoundButton.Switch">
         <item name="android:thumb">@drawable/switch_thumb</item>

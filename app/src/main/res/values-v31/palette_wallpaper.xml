@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Wallpaper theme: the colours Android 12+ derives from the wallpaper. Written by hand. -->
+<resources>
+    <style name="Palette.Wallpaper" parent="">
+        <item name="pal_bg">@android:color/system_neutral1_50</item>
+        <item name="pal_surface">@android:color/system_neutral1_10</item>
+        <item name="pal_surface_alt">@android:color/system_neutral1_100</item>
+        <item name="pal_border">@android:color/system_neutral2_100</item>
+        <item name="pal_floating_border">@android:color/system_neutral2_100</item>
+        <item name="pal_divider">@android:color/system_neutral2_100</item>
+        <item name="pal_text_primary">@android:color/system_neutral1_900</item>
+        <item name="pal_text_secondary">@android:color/system_neutral2_700</item>
+        <item name="pal_blue">@android:color/system_accent1_600</item>
+        <item name="pal_primary_fill">@android:color/system_accent1_600</item>
+        <item name="pal_primary_disabled">@android:color/system_accent1_200</item>
+        <item name="pal_hero_start">@android:color/system_accent1_100</item>
+        <item name="pal_hero_center">@android:color/system_accent1_50</item>
+        <item name="pal_hero_end">@android:color/system_accent3_50</item>
+        <item name="pal_status_value_blue_bg">@android:color/system_accent1_100</item>
+        <item name="pal_button_tonal">@android:color/system_accent1_100</item>
+        <item name="pal_button_tonal_text">@android:color/system_accent1_700</item>
+        <item name="pal_switch_track_off">@android:color/system_neutral2_200</item>
+        <item name="pal_switch_track_disabled">@android:color/system_neutral2_100</item>
+        <item name="pal_segment_selected">@android:color/system_neutral1_10</item>
+    </style>
+</resources>

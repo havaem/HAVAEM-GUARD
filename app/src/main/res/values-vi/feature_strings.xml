@@ -14,11 +14,22 @@
     <string name="autostart_unknown">Không rõ</string>
     <string name="autostart_manager_unavailable">Không thể mở cài đặt Tự khởi chạy của HyperOS</string>
     <string name="app_settings_unavailable">Không thể mở cài đặt ứng dụng</string>
+    <string name="keep_apps_hint">Bật công tắc để giữ ứng dụng trong danh sách miễn trừ. Chạm vào tên để mở Tự khởi chạy.</string>
+    <string name="keep_app">Giữ %1$s trong danh sách miễn trừ</string>
 
     <string name="appearance_title">Giao diện và ngôn ngữ</string>
     <string name="theme_system">Hệ thống</string>
     <string name="theme_light">Sáng</string>
     <string name="theme_dark">Tối</string>
+    <string name="black_background">Nền đen tuyệt đối</string>
+    <string name="black_background_summary">Khi ở chế độ tối, cho màn hình OLED</string>
+    <string name="text_size">Cỡ chữ</string>
+    <string-array name="text_size_entries">
+        <item>Nhỏ</item>
+        <item>Mặc định</item>
+        <item>Lớn</item>
+        <item>Rất lớn</item>
+    </string-array>
     <string name="glass_material">Kính mờ</string>
     <string name="glass_material_unavailable">Máy không hỗ trợ</string>
 </resources>

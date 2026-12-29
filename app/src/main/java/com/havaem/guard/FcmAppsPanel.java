@@ -8,15 +8,20 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** The apps page: scans for FCM apps and lists their Autostart state. */
+/**
+ * The apps page: scans for FCM apps, lists their Autostart state and lets the user keep
+ * any of them on the exemption list.
+ */
 final class FcmAppsPanel {
     private final Activity activity;
     private final TextView fcmAppsStatusText;
@@ -176,8 +181,10 @@ final class FcmAppsPanel {
         for (int i = 0; i < order.length; i++) order[i] = i;
         Arrays.sort(order, (a, b) -> Integer.compare(
                 attentionRank(statuses[a]), attentionRank(statuses[b])));
+        Set<String> kept = SettingsGuard.keptApps(activity);
         for (int index : order) {
-            addFcmAppRow(scannedFcmApps.get(index), statuses[index]);
+            FcmAppScanner.AppEntry app = scannedFcmApps.get(index);
+            addFcmAppRow(app, statuses[index], kept.contains(app.packageName));
         }
     }
 
@@ -189,7 +196,7 @@ final class FcmAppsPanel {
     }
 
     private void addFcmAppRow(
-            FcmAppScanner.AppEntry app, AutostartStatusReader.Status autostartStatus) {
+            FcmAppScanner.AppEntry app, AutostartStatusReader.Status autostartStatus, boolean kept) {
         LinearLayout row = new LinearLayout(activity);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -242,13 +249,16 @@ final class FcmAppsPanel {
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT));
 
-        TextView chevron = new TextView(activity);
-        chevron.setText("›");
-        chevron.setTextColor(AppColors.get(activity, R.attr.pal_text_secondary));
-        chevron.setTextSize(20f);
-        chevron.setPadding(dp(8), 0, dp(4), dp(2));
-        chevron.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        row.addView(chevron);
+        Switch keep = new Switch(activity);
+        keep.setChecked(kept);
+        keep.setMinimumHeight(dp(48));
+        keep.setPadding(dp(10), 0, 0, 0);
+        keep.setContentDescription(activity.getString(R.string.keep_app, app.label));
+        keep.setOnCheckedChangeListener((view, checked) -> {
+            SettingsGuard.Result result = SettingsGuard.setKept(activity, app.packageName, checked);
+            if (!result.success) Toast.makeText(activity, result.message, Toast.LENGTH_SHORT).show();
+        });
+        row.addView(keep);
 
         fcmAppsContainer.addView(row);
 

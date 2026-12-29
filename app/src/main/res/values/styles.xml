@@ -61,6 +61,12 @@
         <item name="pal_segment_selected">@color/segment_selected</item>
     </style>
 
+    <!-- Filled in by values-v31 and values-night-v31; hidden before Android 12. -->
+    <style name="Palette.Wallpaper" parent="" />
+
+    <!-- Applied over any theme; only values-night has something to change. -->
+    <style name="BlackBackground" parent="" />
+
     <!-- HyperOS-style pill switch used by every Switch in the app. -->
     <style name="FcmSwitch" parent="android:Widget.Material.CompoundButton.Switch">
         <item name="android:thumb">@drawable/switch_thumb</item>

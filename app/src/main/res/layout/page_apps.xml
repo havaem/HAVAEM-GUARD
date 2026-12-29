@@ -5,6 +5,7 @@
     android:orientation="vertical">
     <LinearLayout style="@style/Card">
         <TextView android:id="@+id/fcmAppsStatusText" style="@style/CardBody" android:accessibilityLiveRegion="polite" />
+        <TextView style="@style/CardBody" android:layout_marginTop="6dp" android:text="@string/keep_apps_hint" />
         <Button android:id="@+id/openAutostartBtn" style="@style/PrimaryButton" android:text="@string/open_autostart_manager" />
         <Button android:id="@+id/scanFcmAppsBtn" style="@style/SecondaryButton" android:text="@string/scan_fcm_apps" />
     </LinearLayout>

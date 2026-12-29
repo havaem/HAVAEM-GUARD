@@ -30,6 +30,7 @@ public class GuardService extends Service {
     static final String CHANNEL_ID = "fcm_guard_persistent_v2";
     private static final int NOTIFICATION_ID = 426;
     private static final String ACTION_RECONNECT = "com.havaem.guard.RECONNECT";
+    private static final String ACTION_TURN_OFF = "com.havaem.guard.TURN_OFF";
     private static final long UNLOCK_RECONNECT_MS = 2L * 60L * 1000L;
     private static final long NETWORK_SETTLE_MS = 20L * 1000L;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -52,6 +53,7 @@ public class GuardService extends Service {
     private long lastUnlockReconnectAt = -1L;
     private final BroadcastReceiver unlockReceiver = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
+            if (!SettingsGuard.reconnects(context, SettingsGuard.RECONNECT_ON_UNLOCK)) return;
             long now = SystemClock.elapsedRealtime();
             if (!isDue(lastUnlockReconnectAt, now, UNLOCK_RECONNECT_MS)) return;
             lastUnlockReconnectAt = now;
@@ -89,6 +91,11 @@ public class GuardService extends Service {
      * running a full repair each time.
      */
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent != null && ACTION_TURN_OFF.equals(intent.getAction())) {
+            turnOff(this);
+            Toast.makeText(this, R.string.status_off, Toast.LENGTH_SHORT).show();
+            return START_NOT_STICKY;
+        }
         SettingsGuard.setProtectionEnabled(this, true);
         applyExecutionMode();
         SleepReceiver.update(this);
@@ -131,6 +138,13 @@ public class GuardService extends Service {
         }
     }
 
+    static void turnOff(Context context) {
+        SettingsGuard.setProtectionEnabled(context, false);
+        context.stopService(new Intent(context, GuardService.class));
+        SleepReceiver.update(context);
+        SleepGuard.release(context);
+    }
+
     /** A network switch drops FCM, and HyperOS 4 may postpone its own reconnect. */
     private void watchNetwork() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return;
@@ -138,6 +152,7 @@ public class GuardService extends Service {
         if (manager == null) return;
         ConnectivityManager.NetworkCallback callback = new ConnectivityManager.NetworkCallback() {
             @Override public void onAvailable(Network network) {
+                if (!SettingsGuard.reconnects(GuardService.this, SettingsGuard.RECONNECT_ON_NETWORK)) return;
                 handler.removeCallbacks(reconnect);
                 handler.postDelayed(reconnect, NETWORK_SETTLE_MS);
             }
@@ -163,7 +178,7 @@ public class GuardService extends Service {
         } else if (result.success) {
             // Healthy again: drop an old warning, and move the "last check" time on.
             if (statusIsProblem) setStatus(getString(R.string.notification_active), false);
-            else if (NotificationStyle.load(this).showTime) refreshNotification();
+            else if (NotificationStyle.load(this).changesWithChecks()) refreshNotification();
         } else if (notifyFailure) {
             setStatus(result.message, true);
         }
@@ -311,18 +326,17 @@ public class GuardService extends Service {
             builder = new Notification.Builder(this).setPriority(Notification.PRIORITY_LOW);
         }
 
-        if (style.showAction) {
-            PendingIntent reconnectIntent = PendingIntent.getService(this, 1,
-                    new Intent(this, GuardService.class).setAction(ACTION_RECONNECT),
-                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        for (int i = 0; i < style.actions.length; i++) {
+            if (!style.actions[i]) continue;
             builder.addAction(new Notification.Action.Builder(
-                    0, getString(R.string.notif_reconnect), reconnectIntent).build());
+                    0, getString(NotificationStyle.ACTION_LABELS[i]), actionIntent(i)).build());
         }
         long checkedAt = GuardLog.lastCheckAt(this);
         return builder
                 .setSmallIcon(NotificationStyle.ICONS[style.icon])
-                .setContentTitle(style.title.isEmpty() ? getString(R.string.app_name) : style.title)
-                .setContentText(NotificationStyle.pick(style.text, statusText, statusIsProblem))
+                .setColor(style.color)
+                .setContentTitle(style.shownTitle(this))
+                .setContentText(style.shownText(this, statusText, statusIsProblem))
                 .setContentIntent(pi)
                 .setCategory(Notification.CATEGORY_SERVICE)
                 .setVisibility(Notification.VISIBILITY_PRIVATE)
@@ -331,5 +345,15 @@ public class GuardService extends Service {
                 .setShowWhen(style.showTime && checkedAt > 0L)
                 .setWhen(checkedAt)
                 .build();
+    }
+
+    private PendingIntent actionIntent(int action) {
+        int flags = PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT;
+        if (action == NotificationStyle.ACTION_DIAGNOSTICS) {
+            return PendingIntent.getActivity(this, 1, new Intent(this, MainActivity.class)
+                    .setAction(MainActivity.ACTION_DIAGNOSTICS), flags);
+        }
+        return PendingIntent.getService(this, 1, new Intent(this, GuardService.class).setAction(
+                action == NotificationStyle.ACTION_TURN_OFF ? ACTION_TURN_OFF : ACTION_RECONNECT), flags);
     }
 }
